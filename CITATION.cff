@@ -7,6 +7,7 @@ authors:
     family-names: Glanz
   - given-names: Oleksandr
     family-names: Sosnovshchenko
+    orcid: "https://orcid.org/0009-0004-3846-8829"
 repository-code: "https://github.com/alexsosn/sblgnt"
 url: "https://github.com/alexsosn/sblgnt"
 abstract: "Maintained converters and validation software for edition-qualified SBL Greek New Testament Text-Fabric corpora. The code-only release excludes upstream Greek corpus data."
