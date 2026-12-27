@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "description": "Exact-source rights and credit registry; zero asset approvals as of 2026-10-12. Source review is not publication approval.",
+  "description": "Exact-source rights and credit registry; 2026-12-27 upstream license verification. Source review is not artifact publication approval.",
   "assets": {
     "faithlife_text": {
       "source_repo": "Faithlife/SBLGNT",
@@ -13,8 +13,8 @@
       "license_url": "https://creativecommons.org/licenses/by/4.0/",
       "copyright": "© 2010 Society of Biblical Literature and Logos Bible Software",
       "attribution": "SBL Greek New Testament; Michael W. Holmes, General Editor; Society of Biblical Literature and Logos Bible Software",
-      "evidence_url": "https://github.com/Faithlife/SBLGNT/blob/master/README.md",
-      "scope_note": "README explicitly grants CC BY 4.0 for SBLGNT. Exact MorphGNT source text association and release notice still require review.",
+      "evidence_url": "https://github.com/Faithlife/SBLGNT/blob/c4d241a9c1c479a55b989ba35a4976c1d0b8052c/README.md",
+      "scope_note": "Pinned README and LICENSE explicitly grant CC BY 4.0 for SBLGNT; official https://www.sblgnt.com/license/ confirms the current grant. The 2022-12-19 relicensing removes historic EULA restrictions. Standalone text TF is licensable with attribution and modification notices; artifact review remains required.",
       "modifications": "Faithlife source v1.2 adds John 7:53–8:11; pinned 2025 revision adjusts source whitespace; TF generated from source.",
       "status": "pending",
       "approval": null
@@ -30,8 +30,8 @@
       "license_url": "https://creativecommons.org/licenses/by/4.0/",
       "copyright": "© 2010 Society of Biblical Literature and Logos Bible Software",
       "attribution": "Official SBLGNT XML editorial, prefix/suffix and paragraph structure; Michael W. Holmes, General Editor; SBL and Logos Bible Software",
-      "evidence_url": "https://github.com/Faithlife/SBLGNT/blob/master/README.md",
-      "scope_note": "Edition-level CC BY 4.0 is documented; XML-specific formatting/artifacts are not separately enumerated in the README. Confirm source family scope before distribution.",
+      "evidence_url": "https://github.com/Faithlife/SBLGNT/blob/c4d241a9c1c479a55b989ba35a4976c1d0b8052c/README.md",
+      "scope_note": "Pinned repository grants CC BY 4.0 for SBLGNT and official download site https://sblgnt.com/download/ links source XML and text. No separate restriction identified for XML presentation; review exact packaged features before artifact approval.",
       "modifications": "XML element structure converted to native Text-Fabric word and paragraph features; word-equivalence to MorphGNT not asserted.",
       "status": "pending",
       "approval": null
@@ -48,8 +48,8 @@
       "license_url": "https://creativecommons.org/licenses/by/4.0/",
       "copyright": "© 2010 Society of Biblical Literature and Logos Bible Software",
       "attribution": "SBLGNT official critical apparatus; Michael W. Holmes, General Editor; SBL and Logos Bible Software",
-      "evidence_url": "https://github.com/Faithlife/SBLGNT/blob/master/README.md",
-      "scope_note": "README names SBLGNT, but does not expressly identify apparatus as a distinct CC BY 4.0 asset family. Additional affirmative scope review required.",
+      "evidence_url": "https://github.com/Faithlife/SBLGNT/blob/c4d241a9c1c479a55b989ba35a4976c1d0b8052c/README.md",
+      "scope_note": "Pinned repository-wide SBLGNT grant is CC BY 4.0; apparatus is part of official edition source tree, but no explicit apparatus-specific scope statement was located. Retain pending scope review for apparatus.",
       "modifications": "Raw apparatus XML notes and verse anchors converted into opaque TF note slots, preserving Unicode and whitespace.",
       "status": "pending",
       "approval": null
@@ -65,8 +65,8 @@
       "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
       "copyright": "MorphGNT morphosyntactic parsing and lemmas edited by James K. Tauber; third-party CCAT code lineage",
       "attribution": "James K. Tauber, ed. (2017), MorphGNT: SBLGNT Edition, v6.12. DOI 10.5281/zenodo.376200",
-      "evidence_url": "https://github.com/morphgnt/sblgnt/blob/master/README.md",
-      "scope_note": "The morphology/lemma CC BY-SA license does not automatically cover the underlying SBLGNT Greek text; MorphGNT README still points to historic text EULA. Combined distribution/share-alike analysis required.",
+      "evidence_url": "https://github.com/morphgnt/sblgnt/blob/aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d/README.md",
+      "scope_note": "Pinned README grants CC BY-SA 3.0 for parsing and lemmatization. Its historic EULA hyperlink resolves to current CC BY 4.0 SBLGNT license. A standalone Greek TF adaptation can use BY-SA 3.0 or a permitted later BY-SA version, retaining original SBLGNT CC BY 4.0 notices. Verify text association and exact packaged bytes before artifact approval.",
       "modifications": "Seven source fields and documented grammatical feature decoding, no invented John 7:53–8:11 morphology.",
       "status": "pending",
       "approval": null
