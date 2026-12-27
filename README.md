@@ -1,8 +1,8 @@
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.5807152.svg)](https://doi.org/10.5281/zenodo.5807152) [![Project Status: WIP – Initial development is in progress, but there has not yet been a stable, usable release suitable for the public.](https://www.repostatus.org/badges/latest/wip.svg)](https://www.repostatus.org/#wip)
+[![DOI](https://zenodo.org/badge/1413743848.svg)](https://zenodo.org/badge/latestdoi/1413743848) [![Project Status: WIP – Initial development is in progress, but there has not yet been a stable, usable release suitable for the public.](https://www.repostatus.org/badges/latest/wip.svg)](https://www.repostatus.org/#wip)
 
-The Zenodo badge above identifies the **original CenterBLC v1.0.0 release**, not a release of this maintenance fork. For citations of this maintained converter and the original work, see [CITATION.cff](CITATION.cff).
+The Zenodo badge tracks this maintenance fork. The original CenterBLC v1.0.0 remains separately citable at [doi:10.5281/zenodo.5807152](https://doi.org/10.5281/zenodo.5807152). See [CITATION.cff](CITATION.cff).
 
-# SBLGNT converter
+# SBLGNT Text-Fabric corpus and converter
 
 ## Converter-only software distribution
 
