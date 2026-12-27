@@ -1,6 +1,6 @@
 # Optional corpus-data publication policy (issue #16)
 
-**Scope correction, 2026-10-20:** This registry is a gate only when separately redistributing upstream or generated **corpus data**. Our release deliverable is the converter software, excluding original Greek text, apparatus and TF corpora. The independent code-only ZIP is gated by strict inventory and checksum/byte verification, not by upstream *data* license approval. This repository still tracks legacy `tf/2022` (issue #33), which remains in Git clones and GitHub-generated source archives for compatibility with Text-Fabric's 2022 remote download. New source snapshots omit only the `programs/` notebook via `.gitattributes export-ignore`. These historical corpus-bearing archives are **not** approved software-only distributions; only the separately allowlisted converter ZIP is independently checksum-verified as software-only.
+**Current scope (2026-12-27):** standalone Faithlife text and MorphGNT TF have been approved and published in main and corpus-data. Main-branch release snapshots exclude legacy tf/2022 and programs; clones retain them. The converter-only ZIP is optional and has a separate inventory. XML, apparatus and legacy dictionary assets remain pending or blocked.
 
 This is a **source-backed rights inventory and mandatory release gate**,
 not a legal opinion or authorization to republish third-party data.
@@ -56,7 +56,7 @@ Prepare independent public data releases, not only converter releases:
 - Exclude unverified legacy dictionary and Excel-derived features.
 - Keep Greek data independently distributable; do not impose Gothic NC-SA restrictions on it.
 
-The source review supports proceeding to preparation of corpus-data releases. It does not record an independent maintainer approval of the exact artifact. Existing fail-closed gates, checksum checks and legacy remote compatibility requirements remain in effect. No publication or tag creation is performed by this review.
+The maintainer requested publication and CI verified the two standalone packages. The registry records those decisions; no blanket approval applies to other assets.
 
 ## Exact dependency and release checks
 
@@ -85,8 +85,7 @@ Before any distributable corpus artifact:
    share-alike/attribution compatibility. A locally generated TF
    with valid provenance is **not** a redistributable release.
 
-Current registry source and artifact approvals are all **pending or
-blocked**, so `--mode distribute` intentionally exits nonzero.
+The standalone text and morphology candidates are approved. Other candidates remain blocked.
 
 ```bash
 # Allowed: validates completeness and produces source-free status counts.
@@ -96,12 +95,11 @@ python -m scripts.release_rights --mode audit
 python -m scripts.release_rights --candidate morphgnt-base-v6.12 \
   --notice /tmp/morphgnt-attribution-DRAFT.txt
 
-# Must fail until explicit source+artifact rights approval is documented.
+# Approved candidate; still verify actual package bytes.
 python -m scripts.release_rights --mode distribute \
   --candidate morphgnt-base-v6.12
 ```
 
 The default CI gate runs only `--mode audit` and unit regression tests
-that prove all candidate releases fail closed; it publishes no Greek
-texts, dictionaries or corpus archive. Final packaged artifact
+that prove candidates lacking approval fail closed; the separate publication workflow publishes approved corpus data. Final packaged artifact
 validation and publication are separately tracked in #14 and #17.
