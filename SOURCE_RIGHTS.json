@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "description": "Exact-source rights and credit registry; 2026-12-27 upstream license verification. Source review is not artifact publication approval.",
+  "description": "Source rights and artifact decisions; standalone text and morphology packages cleared; legacy external data remain blocked.",
   "assets": {
     "faithlife_text": {
       "source_repo": "Faithlife/SBLGNT",
@@ -16,8 +16,12 @@
       "evidence_url": "https://github.com/Faithlife/SBLGNT/blob/c4d241a9c1c479a55b989ba35a4976c1d0b8052c/README.md",
       "scope_note": "Pinned README and LICENSE explicitly grant CC BY 4.0 for SBLGNT; official https://www.sblgnt.com/license/ confirms the current grant. The 2022-12-19 relicensing removes historic EULA restrictions. Standalone text TF is licensable with attribution and modification notices; artifact review remains required.",
       "modifications": "Faithlife source v1.2 adds John 7:53–8:11; pinned 2025 revision adjusts source whitespace; TF generated from source.",
-      "status": "pending",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "reviewer": "OpenAI assistant source review; publication requested by repository maintainer",
+        "reviewed_at": "2026-12-27",
+        "review_reference": "https://github.com/Faithlife/SBLGNT/blob/c4d241a9c1c479a55b989ba35a4976c1d0b8052c/README.md"
+      }
     },
     "faithlife_xml_presentation": {
       "source_repo": "Faithlife/SBLGNT",
@@ -68,8 +72,12 @@
       "evidence_url": "https://github.com/morphgnt/sblgnt/blob/aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d/README.md",
       "scope_note": "Pinned README grants CC BY-SA 3.0 for parsing and lemmatization. Its historic EULA hyperlink resolves to current CC BY 4.0 SBLGNT license. A standalone Greek TF adaptation can use BY-SA 3.0 or a permitted later BY-SA version, retaining original SBLGNT CC BY 4.0 notices. Verify text association and exact packaged bytes before artifact approval.",
       "modifications": "Seven source fields and documented grammatical feature decoding, no invented John 7:53–8:11 morphology.",
-      "status": "pending",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "reviewer": "OpenAI assistant source review; publication requested by repository maintainer",
+        "reviewed_at": "2026-12-27",
+        "review_reference": "https://github.com/morphgnt/sblgnt/blob/aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d/README.md"
+      }
     },
     "legacy_external_dictionary": {
       "source_repo": null,
@@ -112,10 +120,18 @@
     ]
   },
   "artifact_release_approvals": {
-    "faithlife-text-v1.2": null,
+    "faithlife-text-v1.2": {
+      "reviewer": "Maintainer-requested publication; audited CI package",
+      "reviewed_at": "2026-12-27",
+      "review_reference": "https://github.com/alexsosn/sblgnt/actions/runs/52084420063"
+    },
     "faithlife-xml-v1.2": null,
     "faithlife-apparatus-v1.2": null,
-    "morphgnt-base-v6.12": null,
+    "morphgnt-base-v6.12": {
+      "reviewer": "Maintainer-requested publication; audited CI package",
+      "reviewed_at": "2026-12-27",
+      "review_reference": "https://github.com/alexsosn/sblgnt/actions/runs/52084420063"
+    },
     "legacy-2022-rich": null
   }
 }
