@@ -1,39 +1,17 @@
-# Here is the information for creating a config.yaml: https://annotation.github.io/text-fabric/tf/advanced/settings.html
-# Here is a good example: https://github.com/annotation/app-bhsa/blob/master/code/config.yaml
-# check whether a list with (- - - ) works or whether I need to do a list with commas "a, b, c"
 apiVersion: 3
+writing: grc
 dataDisplay:
-  noneValues: # to revisit
-  - none
-  - unknown
-  - null
-  - NA
-# sectionSep1: #this is to display sections well in table
-# sectionSep2: #this is to display sections well in table
-# showVerseInTuple: 
-# textFormats:
-# docs: reference to transcription.md
+  textFormat: text-orig-full
 typeDisplay:
-  verse:
-    children:
-    - sentence
   book:
     featuresBare:
       - book
   word:
     featuresBare:
-      - gloss
-    features:
-      - lemma_dictform
-      - strongs
-interfaceDefaults: {}
+      - lemma
+      - morphology
+      - morph_pos
 provenanceSpec:
-  corpus: "SBLGNT"
-  doi: 10.5281/zenodo.5826257
-  version: 2022
-  # Intentionally no webUrl: the inherited link resolves Nestle1904, not SBLGNT.
-docs:
-  charText: 'Greek characters transcription'
-  charUrl: '{docBase}/features{docExt}'
-writing: grc # will send TF to here: https://annotation.github.io/text-fabric/tf/writing/index.html
-
+  corpus: "MorphGNT SBLGNT v6.12"
+  version: morphgnt-v6.12
+  branch: main
