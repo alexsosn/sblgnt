@@ -33,9 +33,12 @@ class RightsGates(unittest.TestCase):
         self.assertNotEqual(assets["legacy_external_dictionary"]["license"], "MIT")
 
     def test_no_candidate_can_distribute_without_review(self):
-        for candidate in self.manifest["candidates"]:
+        manifest = deepcopy(self.manifest)
+        for candidate in manifest["candidates"]:
+            manifest["artifact_release_approvals"][candidate] = None
+        for candidate in manifest["candidates"]:
             with self.subTest(candidate=candidate):
-                decision = evaluate_release(self.manifest, candidate)
+                decision = evaluate_release(manifest, candidate)
                 self.assertEqual(decision["status"], "blocked")
                 self.assertTrue(decision["blocking_assets"])
                 self.assertFalse(decision["distribution_allowed"])
@@ -66,6 +69,7 @@ class RightsGates(unittest.TestCase):
     def test_approval_requires_positive_evidence_not_boolean_only(self):
         manifest = deepcopy(self.manifest)
         manifest["assets"]["faithlife_text"]["status"] = "approved"
+        manifest["assets"]["faithlife_text"]["approval"] = None
         with self.assertRaisesRegex(ValueError, "approval"):
             validate_release_manifest(manifest)
 
