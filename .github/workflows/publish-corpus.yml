@@ -1,0 +1,77 @@
+name: Publish licensed Greek TF
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/publish-corpus.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: greek-data-publication
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install text-fabric==13.1.0
+      - name: Build and verify independent text and morphology datasets
+        run: |
+          set -euo pipefail
+          git clone https://github.com/Faithlife/SBLGNT.git "$RUNNER_TEMP/faithlife"
+          git -C "$RUNNER_TEMP/faithlife" checkout c4d241a9c1c479a55b989ba35a4976c1d0b8052c
+          git clone https://github.com/morphgnt/sblgnt.git "$RUNNER_TEMP/morphgnt"
+          git -C "$RUNNER_TEMP/morphgnt" checkout aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d
+          python -m scripts.build_faithlife_text_tf --source-dir "$RUNNER_TEMP/faithlife" --output "$RUNNER_TEMP/text"
+          python -m scripts.audit_faithlife_text_tf --source-dir "$RUNNER_TEMP/faithlife" --tf-dir "$RUNNER_TEMP/text"
+          python -m scripts.build_base_tf --source-dir "$RUNNER_TEMP/morphgnt" --source-commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d --output "$RUNNER_TEMP/morph"
+          python -m scripts.audit_base_fields --source-dir "$RUNNER_TEMP/morphgnt" --source-commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d --tf-dir "$RUNNER_TEMP/morph"
+          python -m scripts.audit_derived_morphology --source-dir "$RUNNER_TEMP/morphgnt" --source-commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d --tf-dir "$RUNNER_TEMP/morph"
+          python -m scripts.stage_base_release --tf-dir "$RUNNER_TEMP/morph" --manifest-output "$RUNNER_TEMP/morph-inventory.json"
+      - name: Prepare explicit licensed publication inventory
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/public/tf/faithlife-v1.2" "$RUNNER_TEMP/public/tf/morphgnt-v6.12"
+          cp "$RUNNER_TEMP/text/"*.tf "$RUNNER_TEMP/public/tf/faithlife-v1.2/"
+          cp "$RUNNER_TEMP/morph/"*.tf "$RUNNER_TEMP/public/tf/morphgnt-v6.12/"
+          cp "$RUNNER_TEMP/faithlife/LICENSE" "$RUNNER_TEMP/public/LICENSE-SBLGNT"
+          cp release/source_rights.json "$RUNNER_TEMP/public/SOURCE_RIGHTS.json"
+          cd "$RUNNER_TEMP/public"
+          cat > README.md <<'EOF'
+          # Greek New Testament Text-Fabric datasets
+          Independent public data packages, published at maintainer request 2026-12-27.
+          * tf/faithlife-v1.2: SBLGNT v1.2, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+          * tf/morphgnt-v6.12: MorphGNT parsing and lemmatization, CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/ ; underlying SBLGNT text CC BY 4.0.
+          SBL Greek New Testament, Michael W. Holmes (editor), copyright 2010 Society of Biblical Literature and Logos Bible Software.
+          Source: https://github.com/Faithlife/SBLGNT/tree/c4d241a9c1c479a55b989ba35a4976c1d0b8052c
+          MorphGNT: James K. Tauber (ed.), 2017, MorphGNT: SBLGNT Edition v6.12, https://doi.org/10.5281/zenodo.376200
+          Source: https://github.com/morphgnt/sblgnt/tree/aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d
+          Changes: conversion to native TF features, orthographic spans, decoded morphology. No external dictionary, apparatus or legacy Excel data. No warranty. Source-specific licenses remain in force.
+          Converter: https://github.com/alexsosn/sblgnt
+          EOF
+          find tf -type f -name '*.tf' -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - name: Publish new data-only branch without changing legacy release discovery
+        run: |
+          set -euo pipefail
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          if git ls-remote --exit-code --heads origin corpus-data >/dev/null; then
+            git fetch origin corpus-data
+            git worktree add --detach "$RUNNER_TEMP/data-worktree" origin/corpus-data
+          else
+            git worktree add --detach "$RUNNER_TEMP/data-worktree" HEAD
+            cd "$RUNNER_TEMP/data-worktree"
+            git checkout --orphan corpus-data
+            git rm -rf .
+          fi
+          cd "$RUNNER_TEMP/data-worktree"
+          cp -r "$RUNNER_TEMP/public/." .
+          git add README.md LICENSE-SBLGNT SOURCE_RIGHTS.json SHA256SUMS tf
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish audited CC-licensed Greek TF datasets"
+          fi
+          git push origin HEAD:refs/heads/corpus-data
