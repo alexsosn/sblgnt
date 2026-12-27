@@ -31,6 +31,10 @@ jobs:
           python -m scripts.audit_base_fields --source-dir "$RUNNER_TEMP/morphgnt" --source-commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d --tf-dir "$RUNNER_TEMP/morph"
           python -m scripts.audit_derived_morphology --source-dir "$RUNNER_TEMP/morphgnt" --source-commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d --tf-dir "$RUNNER_TEMP/morph"
           python -m scripts.stage_base_release --tf-dir "$RUNNER_TEMP/morph" --manifest-output "$RUNNER_TEMP/morph-inventory.json"
+      - name: Check approved distribution scope
+        run: |
+          python -m scripts.release_rights --mode distribute --candidate faithlife-text-v1.2
+          python -m scripts.release_rights --mode distribute --candidate morphgnt-base-v6.12
       - name: Prepare explicit licensed publication inventory
         run: |
           set -euo pipefail
@@ -54,7 +58,25 @@ jobs:
           EOF
           find tf -type f -name '*.tf' -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
           sha256sum -c SHA256SUMS
-      - name: Publish new data-only branch without changing legacy release discovery
+      - name: Publish audited native datasets to main
+        run: |
+          set -euo pipefail
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git fetch origin main
+          git worktree add --detach "$RUNNER_TEMP/main-worktree" origin/main
+          cd "$RUNNER_TEMP/main-worktree"
+          mkdir -p data-notices
+          cp -r "$RUNNER_TEMP/public/tf/." tf/
+          cp "$RUNNER_TEMP/public/README.md" data-notices/README.md
+          cp "$RUNNER_TEMP/public/LICENSE-SBLGNT" "$RUNNER_TEMP/public/SOURCE_RIGHTS.json" "$RUNNER_TEMP/public/SHA256SUMS" data-notices/
+          sha256sum -c data-notices/SHA256SUMS
+          git add tf/faithlife-v1.2 tf/morphgnt-v6.12 data-notices
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish licensed Greek TF editions in main"
+            git push origin HEAD:refs/heads/main
+          fi
+      - name: Maintain independent data-only download branch
         run: |
           set -euo pipefail
           git config user.name github-actions[bot]
