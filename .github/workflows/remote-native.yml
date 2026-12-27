@@ -1,0 +1,47 @@
+name: Published native TF compatibility
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/remote-native.yml, app/**]
+permissions:
+  contents: read
+jobs:
+  remote:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        edition: [default, morphgnt-v6.12, faithlife-v1.2, '2022']
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'text-fabric[github]==13.1.0' 'PyGithub==2.5.0'
+      - name: Load published app without a checkout or pre-existing cache
+        env:
+          GHPERS: ${{ github.token }}
+          EDITION: ${{ matrix.edition }}
+        run: |
+          export HOME="$(mktemp -d)"
+          cd "$HOME"
+          python - <<'PY'
+          import os
+          from tf.app import use
+          edition=os.environ["EDITION"]
+          kwargs={} if edition=="default" else {"version":edition}
+          app=use("alexsosn/sblgnt",silent="deep",**kwargs)
+          assert app and app.api, edition
+          api=app.api
+          print("Loaded edition:",edition,api.F.otype.all)
+          assert len(api.F.otype.s("book"))==27
+          kind="token" if edition=="faithlife-v1.2" else "word"
+          expected=137741 if kind=="token" else 137554
+          assert len(api.F.otype.s(kind))==expected
+          verses=api.F.otype.s("verse")
+          assert len(verses)==(7939 if kind=="token" else 7927)
+          assert api.L.d(verses[0],otype=kind)
+          assert api.S.search(kind,silent="deep")
+          print("Remote native TF smoke passed",edition)
+          PY
