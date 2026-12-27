@@ -1,0 +1,137 @@
+{
+  "schema": 1,
+  "description": "Source rights and artifact decisions; standalone text and morphology packages cleared; legacy external data remain blocked.",
+  "assets": {
+    "faithlife_text": {
+      "source_repo": "Faithlife/SBLGNT",
+      "source_commit": "c4d241a9c1c479a55b989ba35a4976c1d0b8052c",
+      "source_paths": [
+        "data/sblgnt/text/*.txt"
+      ],
+      "edition": "SBLGNT v1.2 plus 2025 source fixes",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "copyright": "© 2010 Society of Biblical Literature and Logos Bible Software",
+      "attribution": "SBL Greek New Testament; Michael W. Holmes, General Editor; Society of Biblical Literature and Logos Bible Software",
+      "evidence_url": "https://github.com/Faithlife/SBLGNT/blob/c4d241a9c1c479a55b989ba35a4976c1d0b8052c/README.md",
+      "scope_note": "Pinned README and LICENSE explicitly grant CC BY 4.0 for SBLGNT; official https://www.sblgnt.com/license/ confirms the current grant. The 2022-12-19 relicensing removes historic EULA restrictions. Standalone text TF is licensable with attribution and modification notices; artifact review remains required.",
+      "modifications": "Faithlife source v1.2 adds John 7:53–8:11; pinned 2025 revision adjusts source whitespace; TF generated from source.",
+      "status": "approved",
+      "approval": {
+        "reviewer": "OpenAI assistant source review; publication requested by repository maintainer",
+        "reviewed_at": "2026-12-27",
+        "review_reference": "https://github.com/Faithlife/SBLGNT/blob/c4d241a9c1c479a55b989ba35a4976c1d0b8052c/README.md"
+      }
+    },
+    "faithlife_xml_presentation": {
+      "source_repo": "Faithlife/SBLGNT",
+      "source_commit": "c4d241a9c1c479a55b989ba35a4976c1d0b8052c",
+      "source_paths": [
+        "data/sblgnt/xml/*.xml"
+      ],
+      "edition": "SBLGNT v1.2 official XML",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "copyright": "© 2010 Society of Biblical Literature and Logos Bible Software",
+      "attribution": "Official SBLGNT XML editorial, prefix/suffix and paragraph structure; Michael W. Holmes, General Editor; SBL and Logos Bible Software",
+      "evidence_url": "https://github.com/Faithlife/SBLGNT/blob/c4d241a9c1c479a55b989ba35a4976c1d0b8052c/README.md",
+      "scope_note": "Pinned repository grants CC BY 4.0 for SBLGNT and official download site https://sblgnt.com/download/ links source XML and text. No separate restriction identified for XML presentation; review exact packaged features before artifact approval.",
+      "modifications": "XML element structure converted to native Text-Fabric word and paragraph features; word-equivalence to MorphGNT not asserted.",
+      "status": "pending",
+      "approval": null
+    },
+    "faithlife_apparatus": {
+      "source_repo": "Faithlife/SBLGNT",
+      "source_commit": "c4d241a9c1c479a55b989ba35a4976c1d0b8052c",
+      "source_paths": [
+        "data/sblgntapp/xml/*.xml",
+        "data/sblgntapp/text/*.txt"
+      ],
+      "edition": "SBLGNT v1.2 official critical apparatus",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "copyright": "© 2010 Society of Biblical Literature and Logos Bible Software",
+      "attribution": "SBLGNT official critical apparatus; Michael W. Holmes, General Editor; SBL and Logos Bible Software",
+      "evidence_url": "https://github.com/Faithlife/SBLGNT/blob/c4d241a9c1c479a55b989ba35a4976c1d0b8052c/README.md",
+      "scope_note": "Pinned repository-wide SBLGNT grant is CC BY 4.0; apparatus is part of official edition source tree, but no explicit apparatus-specific scope statement was located. Retain pending scope review for apparatus.",
+      "modifications": "Raw apparatus XML notes and verse anchors converted into opaque TF note slots, preserving Unicode and whitespace.",
+      "status": "pending",
+      "approval": null
+    },
+    "morphgnt_morphology": {
+      "source_repo": "morphgnt/sblgnt",
+      "source_commit": "aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d",
+      "source_paths": [
+        "[6-8][0-9]-*-morphgnt.txt"
+      ],
+      "edition": "MorphGNT SBLGNT v6.12 plus 2024 accent corrections",
+      "license": "CC-BY-SA-3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "copyright": "MorphGNT morphosyntactic parsing and lemmas edited by James K. Tauber; third-party CCAT code lineage",
+      "attribution": "James K. Tauber, ed. (2017), MorphGNT: SBLGNT Edition, v6.12. DOI 10.5281/zenodo.376200",
+      "evidence_url": "https://github.com/morphgnt/sblgnt/blob/aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d/README.md",
+      "scope_note": "Pinned README grants CC BY-SA 3.0 for parsing and lemmatization. Its historic EULA hyperlink resolves to current CC BY 4.0 SBLGNT license. A standalone Greek TF adaptation can use BY-SA 3.0 or a permitted later BY-SA version, retaining original SBLGNT CC BY 4.0 notices. Verify text association and exact packaged bytes before artifact approval.",
+      "modifications": "Seven source fields and documented grammatical feature decoding, no invented John 7:53–8:11 morphology.",
+      "status": "approved",
+      "approval": {
+        "reviewer": "OpenAI assistant source review; publication requested by repository maintainer",
+        "reviewed_at": "2026-12-27",
+        "review_reference": "https://github.com/morphgnt/sblgnt/blob/aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d/README.md"
+      }
+    },
+    "legacy_external_dictionary": {
+      "source_repo": null,
+      "source_commit": null,
+      "source_paths": [
+        "NA1904_dictionary_v1.0.xlsx",
+        "ABC2order.xlsx"
+      ],
+      "edition": "Historical external dictionary/BibleOL enrichment (unknown inputs)",
+      "license": "UNKNOWN",
+      "license_url": null,
+      "copyright": "UNKNOWN: owner/source data not reliably identified",
+      "attribution": "Unverified external dictionary and Excel source",
+      "evidence_url": "https://github.com/alexsosn/sblgnt/blob/main/docs/FEATURE_PROVENANCE.md",
+      "scope_note": "No authoritative workbook hash or redistribution grant. MIT coverage of software does not establish permission for original lexical data.",
+      "modifications": "Historical gloss, lemma_dictform, strongs and dict_abc_order enrichments (not independently validated).",
+      "status": "blocked",
+      "approval": null
+    }
+  },
+  "candidates": {
+    "faithlife-text-v1.2": [
+      "faithlife_text"
+    ],
+    "faithlife-xml-v1.2": [
+      "faithlife_text",
+      "faithlife_xml_presentation"
+    ],
+    "faithlife-apparatus-v1.2": [
+      "faithlife_apparatus"
+    ],
+    "morphgnt-base-v6.12": [
+      "faithlife_text",
+      "morphgnt_morphology"
+    ],
+    "legacy-2022-rich": [
+      "faithlife_text",
+      "morphgnt_morphology",
+      "legacy_external_dictionary"
+    ]
+  },
+  "artifact_release_approvals": {
+    "faithlife-text-v1.2": {
+      "reviewer": "Maintainer-requested publication; audited CI package",
+      "reviewed_at": "2026-12-27",
+      "review_reference": "https://github.com/alexsosn/sblgnt/actions/runs/52084420063"
+    },
+    "faithlife-xml-v1.2": null,
+    "faithlife-apparatus-v1.2": null,
+    "morphgnt-base-v6.12": {
+      "reviewer": "Maintainer-requested publication; audited CI package",
+      "reviewed_at": "2026-12-27",
+      "review_reference": "https://github.com/alexsosn/sblgnt/actions/runs/52084420063"
+    },
+    "legacy-2022-rich": null
+  }
+}
