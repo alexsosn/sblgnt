@@ -88,9 +88,9 @@ class PinnedQuickstartDocsTests(unittest.TestCase):
     def test_local_only_provenance_and_coverage_limits_are_explicit(self):
         section = quickstart_section()
         for phrase in (
-            "GitHub-generated source archives",
-            "not code-only",
-            "not distributed",
+            "Public release archives exclude unverified legacy enrichment",
+            "unified four-layer build remains local",
+            "two standalone editions are published",
             "John 7:53",
             "no word-level alignment",
             "directory does not already exist",
