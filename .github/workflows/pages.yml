@@ -7,6 +7,7 @@ on:
         type: boolean
         default: false
   push:
+    branches: [main]
     paths:
       - site/**
       - scripts/export_pages.py
@@ -28,14 +29,16 @@ jobs:
           python -m scripts.build_faithlife_text_tf --source-dir "$RUNNER_TEMP/faithlife" --output "$RUNNER_TEMP/text"
           python -m scripts.export_pages --source "$RUNNER_TEMP/faithlife" --tf "$RUNNER_TEMP/text" --output site/data
           node --check site/reader.js
-      - if: github.event_name == 'workflow_dispatch' && inputs.deploy
+      - if: github.event_name == 'push' || inputs.deploy
         run: python -m scripts.release_rights --mode distribute --candidate faithlife-text-v1.2
-      - if: github.event_name == 'workflow_dispatch' && inputs.deploy
+      - if: github.event_name == 'push' || inputs.deploy
+        uses: actions/configure-pages@v5
+      - if: github.event_name == 'push' || inputs.deploy
         uses: actions/upload-pages-artifact@v3
         with:
           path: site
   deploy:
-    if: github.event_name == 'workflow_dispatch' && inputs.deploy
+    if: github.event_name == 'push' || inputs.deploy
     needs: build
     permissions:
       pages: write
