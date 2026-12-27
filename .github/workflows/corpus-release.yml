@@ -1,0 +1,48 @@
+name: Public corpus release validation
+on:
+  push:
+    branches: [main]
+    paths:
+      - app/config.yaml
+      - .github/workflows/corpus-release.yml
+      - tf/morphgnt-v6.12/**
+      - tf/faithlife-v1.2/**
+      - data-notices/**
+      - .gitattributes
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'text-fabric[github]==13.1.0'
+      - name: Check approved data and archive
+        run: |
+          python -m scripts.release_rights --mode distribute --candidate faithlife-text-v1.2
+          python -m scripts.release_rights --mode distribute --candidate morphgnt-base-v6.12
+          sha256sum -c data-notices/SHA256SUMS
+          python -m unittest discover -s tests -p test_package_converter_workflow.py -v
+      - name: Fresh remote default app smoke
+        env:
+          GHPERS: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          from tempfile import TemporaryDirectory
+          from tf.app import use
+          with TemporaryDirectory() as d:
+              a = use("alexsosn/sblgnt:latest", dest=d+"/cache", source=d+"/clone", silent="deep")
+              assert a and a.api
+              assert len(a.api.F.otype.s("word")) == 137554
+              assert a.api.T.nodeFromSection(("Mark",1,1))
+              assert a.api.S.search("word morph_pos=verb morph_tense=aorist")
+              assert a.pretty(a.api.T.nodeFromSection(("Mark",1,1)), _asString=True)
+          PY
+      - name: Legacy pinned compatibility
+        env:
+          GHPERS: ${{ github.token }}
+        run: python -m release.smoke_legacy_remote --mode pinned
