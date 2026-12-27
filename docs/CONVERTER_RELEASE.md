@@ -24,25 +24,11 @@ The archive has deterministic ordering, fixed timestamps and file permissions.
 The release CI builds it twice, compares the ZIP bytes, verifies its contents
 against the checked-out code, then uploads only the software ZIP.
 
-**Use the ZIP artifact from the `converter-package` CI job**, not
-GitHub's automatically generated "Source code (zip/tar.gz)" snapshots.
-The latter **still contain the 31 tracked `tf/2022` feature files**,
-which Text-Fabric 13.1.0 may download automatically for the existing
-`tf.app.use(..., version="2022")` app. New snapshots omit only the old
-`programs/` conversion notebook through `.gitattributes export-ignore`.
-A normal `git clone`, and source snapshots from older commits, retain
-both. The generated GitHub snapshots have no reviewed converter manifest
-or equivalent byte-verification guarantee. See #33 for the full migration.
+**Use the ZIP artifact from the converter-package CI job** if you need only software. Main-branch GitHub-generated source archives instead contain the two approved native datasets and the conversion software. They exclude historical tf/2022 and programs via export-ignore. Ordinary clones preserve historical files.
 
 ## Isolated software tag candidate
 
-A public GitHub Release tag pointed at the normal `main` commit would inherit
-the historical `tf/2022` files in its automatically generated "Source code"
-ZIP/TAR. Those files must remain available on `main` for older Text-Fabric
-13.1.0 remote downloads. **Never tag the corpus-bearing `main` commit as a
-software-only release.** The staging tool is intentionally a repository
-maintainer utility under `release/`, not an entry point included in the
-independently verified end-user software ZIP.
+For a separate software-only tag, use the isolated staging procedure below. A normal main-branch tag is appropriate for the corpus release, which includes approved data.
 
 From a reviewed source checkout, first create and verify the software ZIP as
 above. Then create a **separate local, parentless Git commit and lightweight
@@ -81,68 +67,9 @@ bytes, but its container-level ZIP bytes need not match the deterministic
 different archive metadata. For an eventual published software asset, attach
 the **original verified ZIP**, never the corpus-bearing `main` snapshot.
 
-## Publication compatibility gate
+## Publication compatibility
 
-**Blocker: issue #60.** Text-Fabric 13.1.0 can use
-`tf.app.use("alexsosn/sblgnt", version="2022")` with its GitHub release
-discovery. It tries `/releases/latest` for `complete.zip` and can fall
-back to the **latest release's commit** for data. A published **stable software release** of the converter in this same repository would point at the
-parentless software-only tree with no `tf/2022`; the historical remote
-corpus download may fail even though `main` still tracks the 31 TF files.
-
-**Do not publish a normal stable GitHub Release here** until a compatible
-corpus download path has been validated, or software release assets move to
-a separate repository/release channel. GitHub excludes drafts and
-**prereleases** from `/releases/latest`, so a maintainer-approved release
-candidate could use `gh release create --verify-tag --prerelease` *only*
-after a fresh-cache real Text-Fabric 13.1.0 user smoke proves the legacy
-2022 app still works. Publishing an orphan **Git tag alone** does not create
-a latest GitHub Release, but cannot attach a release asset. Never turn a
-prerelease into a stable release before clearing issue #60.
-
-After all gates, an authorized maintainer may push the **verified local tag
-ref only**, not `main` or the candidate worktree branch. For a reviewed
-prerelease, the required GitHub CLI action must explicitly include
-`--prerelease`; `--verify-tag` checks tag existence, not a cryptographic
-signature. The full sequence also requires independent inspection of the
-tag ref, verified ZIP SHA-256 and release notes. None of these publication
-operations is performed by automated CI.
-
-### Remote compatibility smoke (maintainer checkout)
-
-Before publication, and again immediately after any approved prerelease,
-run the `Legacy remote TF compatibility` workflow or, from a maintainer
-checkout, install the GitHub extra and run:
-
-```bash
-python -m pip install 'text-fabric[github]==13.1.0'
-python -m release.smoke_legacy_remote --mode default
-python -m release.smoke_legacy_remote --mode pinned
-```
-
-Each invocation downloads the app and data into a separate temporary cache.
-The default mode exercises the existing researcher call, without a checkout
-specifier; the pinned mode explicitly pins **both** the app and the data to
-the historical-compatible commit `448be243aef64d3ee4465632ab881877be76266a`.
-Both modes check the legacy app config, native node counts, rich legacy
-features, Mark 1:1 section lookup, and advanced rendering. The pinned mode
-also verifies both cache checkout markers. Output contains counts and
-status only, not rendered Greek. An optional GitHub credential may be
-provided through the Text-Fabric `GHPERS` environment variable to avoid
-anonymous API limits. The maintainer smoke is not in the end-user ZIP.
-
-A green prepublication run is a baseline, **not** evidence that the future
-release is compatible. The default smoke must pass again after publication;
-a successful pinned fallback alone does not clear #60. The software-only
-snapshot contains `app/profiles/` but lacks the historical `app/config.yaml`,
-so checking that a remote corpus loads without checking the legacy app
-configuration is insufficient.
-
-The mandatory package workflow performs this staging dry-run on the real
-verified converter ZIP, inspects an independently generated Git source
-archive, and runs CLI help from the unpacked tag snapshot. It does **not**
-push a tag or publish a release. A real researcher must still obtain the
-pinned MorphGNT and Faithlife source checkouts to generate corpus data.
+The default app now loads morphgnt-v6.12. Public source archives include the approved native editions. Historical 2022 users should explicitly pin commit 448be243aef64d3ee4465632ab881877be76266a or use a local clone. The public corpus release workflow checks rights, hashes, archive scope and a fresh clone app. The isolated software tag mechanism above remains optional, not a prerequisite for a normal corpus release.
 
 ## Run the converter
 
