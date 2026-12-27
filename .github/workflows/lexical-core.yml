@@ -1,0 +1,28 @@
+name: Native lexical core
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - scripts/build_lexical_core.py
+      - .github/workflows/lexical-core.yml
+permissions:
+  contents: read
+jobs:
+  lexical:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install text-fabric==13.1.0
+      - run: python -m scripts.build_lexical_core --output local/lexical-core
+      - run: python -m scripts.build_lexical_core --output local/lexical-core-repeat
+      - run: diff -r --exclude=.tf local/lexical-core local/lexical-core-repeat
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sblgnt-lexical-core
+          path: |
+            local/lexical-core/*.tf
+            local/lexical-core/manifest.json
+          if-no-files-found: error
