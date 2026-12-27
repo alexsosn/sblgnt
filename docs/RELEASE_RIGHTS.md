@@ -25,9 +25,7 @@ The [MorphGNT/SBLGNT README](https://github.com/morphgnt/sblgnt/blob/master/READ
 describes **CC BY-SA 3.0 for morphological parsing and
 lemmatization**, citing James K. Tauber (2017), *MorphGNT: SBLGNT
 Edition*, v6.12, DOI 10.5281/zenodo.376200. It **also** points to a
-historical SBLGNT EULA for the underlying Greek text. This mismatch
-does not automatically transfer the latest CC BY 4.0 Greek-text grant
-to each older MorphGNT snapshot. A combined TF source-base release
+historical SBLGNT EULA for the underlying Greek text. The linked official license page now contains CC BY 4.0. The historical EULA wording is stale; the pinned source README and LICENSE and current official license were checked again on 2026-12-27. The current grant supports reuse of the SBLGNT text with attribution. A combined TF source-base release
 requires both appropriate Greek text credit/rights and morphological
 share-alike compliance.
 
@@ -44,6 +42,21 @@ license applies to **this repository's code**, not automatically to
 the Greek text, morphological dataset, historical dictionary or
 other third-party corpus assets. All unknown lexical exports remain
 blocked. See `docs/FEATURE_PROVENANCE.md`.
+
+## Updated distribution plan (2026-12-27)
+
+Pinned evidence: [Faithlife README](https://github.com/Faithlife/SBLGNT/blob/c4d241a9c1c479a55b989ba35a4976c1d0b8052c/README.md), [Faithlife LICENSE](https://github.com/Faithlife/SBLGNT/blob/c4d241a9c1c479a55b989ba35a4976c1d0b8052c/LICENSE), [MorphGNT README](https://github.com/morphgnt/sblgnt/blob/aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d/README.md), [official SBLGNT license](https://www.sblgnt.com/license/), [CC ShareAlike compatibility](https://creativecommons.org/compatible-licenses/).
+
+Prepare independent public data releases, not only converter releases:
+
+- Faithlife standalone text TF: CC BY 4.0, retain credits, source links and conversion notices.
+- Faithlife XML presentation: same edition-level license; verify packaged features and notices.
+- MorphGNT base TF: retain SBLGNT CC BY 4.0 notices and MorphGNT CC BY-SA 3.0 attribution. License adaptations of the morphology under CC BY-SA 3.0 or a permitted later BY-SA version.
+- Critical apparatus: repository-wide grant is favorable evidence; retain explicit scope review before packaging.
+- Exclude unverified legacy dictionary and Excel-derived features.
+- Keep Greek data independently distributable; do not impose Gothic NC-SA restrictions on it.
+
+The source review supports proceeding to preparation of corpus-data releases. It does not record an independent maintainer approval of the exact artifact. Existing fail-closed gates, checksum checks and legacy remote compatibility requirements remain in effect. No publication or tag creation is performed by this review.
 
 ## Exact dependency and release checks
 
