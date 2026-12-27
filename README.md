@@ -135,7 +135,7 @@ GNT = use("alexsosn/sblgnt", version="2022")
 
 ## Inspect a local pinned edition
 
-For actual local Text-Fabric advanced-app display in notebooks, see the [four standalone edition-specific profiles and fifth combined local profile](docs/LOCAL_TF_APPS.md). All five use caller-provided native TF directories without downloading source data. The historical `use("alexsosn/sblgnt", version="2022")` example above loads the **legacy** edition. For newer, source-pinned candidate builds, use the [edition-qualified local verse inspector](docs/LOCAL_VERSE_LOOKUP.md). It reads MorphGNT word/morphology, official Faithlife plaintext, official XML word boundaries, or critical-apparatus notes without conflating them. Those new candidate datasets are **not yet distributed**. The December 2026 [rights review](docs/RELEASE_RIGHTS.md) confirms the current SBLGNT CC BY 4.0 grant and MorphGNT CC BY-SA 3.0 morphology grant, supporting preparation of independent corpus releases with attribution and ShareAlike compliance. Exact artifact approval, apparatus scope review, legacy dictionary exclusions and remote TF compatibility checks remain required.
+For actual local Text-Fabric advanced-app display in notebooks, see the [four standalone edition-specific profiles and fifth combined local profile](docs/LOCAL_TF_APPS.md). All five use caller-provided native TF directories without downloading source data. The historical `use("alexsosn/sblgnt", version="2022")` example above loads the **legacy** edition. For newer, source-pinned candidate builds, use the [edition-qualified local verse inspector](docs/LOCAL_VERSE_LOOKUP.md). It reads MorphGNT word/morphology, official Faithlife plaintext, official XML word boundaries, or critical-apparatus notes without conflating them. The standalone Faithlife plaintext and MorphGNT source-base datasets are now published in the [corpus-data branch](https://github.com/alexsosn/sblgnt/tree/corpus-data), with source credits and SHA256SUMS. The XML, apparatus and unified candidates are not yet distributed. The December 2026 [rights review](docs/RELEASE_RIGHTS.md) confirms the current SBLGNT CC BY 4.0 grant and MorphGNT CC BY-SA 3.0 morphology grant, supporting preparation of independent corpus releases with attribution and ShareAlike compliance. Exact artifact approval, apparatus scope review, legacy dictionary exclusions and remote TF compatibility checks remain required.
 
 ## Unified four-edition Text-Fabric (local conversion)
 
@@ -179,3 +179,19 @@ or inferred identity between morphology and Faithlife tokens. See the
 [full local advanced-app contract](docs/LOCAL_TF_APPS.md) and
 [unified-native guide](docs/UNIFIED_NATIVE_TF.md) for source pins, validation
 and the important John 7:53–8:11 coverage difference.
+
+## Download the published native TF datasets
+
+```bash
+git clone --single-branch --branch corpus-data https://github.com/alexsosn/sblgnt.git sblgnt-data
+cd sblgnt-data
+sha256sum -c SHA256SUMS
+```
+
+```python
+from tf.fabric import Fabric
+api = Fabric(locations="sblgnt-data/tf/morphgnt-v6.12").loadAll()
+# Run from the parent directory of sblgnt-data.
+```
+
+The official plaintext edition is in `tf/faithlife-v1.2`. These independent packages do not contain the legacy dictionary. See the [data branch attribution](https://github.com/alexsosn/sblgnt/blob/corpus-data/README.md).
