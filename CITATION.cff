@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this maintained converter, cite this repository. If you use the historical CenterBLC SBLGNT corpus, also cite its original release listed below."
-title: "SBLGNT: Text-Fabric Greek New Testament converter (maintenance fork)"
-type: software
+title: "SBLGNT and MorphGNT: Text-Fabric Greek New Testament corpora"
+type: dataset
 authors:
   - given-names: Oliver
     family-names: Glanz
@@ -10,7 +10,7 @@ authors:
     orcid: "https://orcid.org/0009-0004-3846-8829"
 repository-code: "https://github.com/alexsosn/sblgnt"
 url: "https://github.com/alexsosn/sblgnt"
-abstract: "Maintained converters and validation software for edition-qualified SBL Greek New Testament Text-Fabric corpora. The code-only release excludes upstream Greek corpus data."
+abstract: "Edition-qualified native Text-Fabric corpora and reproducible converters. SBLGNT text CC BY 4.0; MorphGNT morphology CC BY-SA 3.0; converter code MIT. See data-notices for attribution and source revisions."
 references:
   - type: software
     authors:
