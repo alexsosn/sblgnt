@@ -28,6 +28,7 @@ REQUIRED_SCRIPTS = (
     "compare_faithlife_text.py",
     "compare_morphgnt.py",
     "compare_tokens.py",
+    "export_pages.py",
     "faithlife_apparatus.py",
     "faithlife_xml.py",
     "feature_provenance.py",
