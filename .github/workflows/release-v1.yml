@@ -1,0 +1,65 @@
+name: Release Greek corpus v1.0.0
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/release-v1.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: release-v1
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'text-fabric[github]==13.1.0' 'PyGithub==2.5.0'
+      - name: Validate release scope and native corpus
+        run: |
+          set -euo pipefail
+          python -m scripts.release_rights --mode distribute --candidate faithlife-text-v1.2
+          python -m scripts.release_rights --mode distribute --candidate morphgnt-base-v6.12
+          sha256sum -c data-notices/SHA256SUMS
+          python -m unittest discover -s tests -v
+          python - <<'PY'
+          from tf.fabric import Fabric
+          for edition,kind,n in [('faithlife-v1.2','token',137741),('morphgnt-v6.12','word',137554)]:
+              a=Fabric(locations='tf/'+edition,silent='deep').loadAll()
+              assert a
+              assert len(a.F.otype.s(kind))==n, (edition,a.F.otype.all)
+          PY
+      - name: Prepare and verify public release ZIP
+        run: |
+          set -euo pipefail
+          git archive --format=zip --output="$RUNNER_TEMP/sblgnt-v1.0.0.zip" HEAD
+          python - <<'PY'
+          from zipfile import ZipFile
+          from pathlib import Path
+          import os,hashlib
+          with ZipFile(Path(os.environ['RUNNER_TEMP'])/'sblgnt-v1.0.0.zip') as z:
+              files={n for n in z.namelist() if not n.endswith('/')}
+              assert not any(n.startswith(('tf/2022/','programs/','local-inputs/')) for n in files)
+              for line in Path('data-notices/SHA256SUMS').read_text().splitlines():
+                  digest,name=line.split()
+                  assert hashlib.sha256(z.read(name)).hexdigest()==digest
+              assert len([n for n in files if n.startswith('tf/') and n.endswith('.tf')])==36
+          PY
+          (cd "$RUNNER_TEMP" && sha256sum sblgnt-v1.0.0.zip > sblgnt-v1.0.0.zip.sha256)
+      - name: Publish immutable main commit as corpus release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view v1.0.0 >/dev/null 2>&1; then
+            echo "Release already exists; refusing to replace published assets."
+            exit 0
+          fi
+          git tag v1.0.0 "$GITHUB_SHA"
+          git push origin refs/tags/v1.0.0
+          gh release create v1.0.0 "$RUNNER_TEMP/sblgnt-v1.0.0.zip" "$RUNNER_TEMP/sblgnt-v1.0.0.zip.sha256" --verify-tag --title "SBLGNT Text-Fabric v1.0.0" --notes "First independent corpus release. Official SBLGNT v1.2 (CC BY 4.0) and MorphGNT v6.12 (morphology CC BY-SA 3.0; text CC BY 4.0), native TF, reproducible converters, attribution and checksums. Historical unverified dictionary enrichment excluded from archives. See data-notices/README.md. Default TF edition: morphgnt-v6.12."
