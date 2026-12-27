@@ -67,9 +67,9 @@ bytes, but its container-level ZIP bytes need not match the deterministic
 different archive metadata. For an eventual published software asset, attach
 the **original verified ZIP**, never the corpus-bearing `main` snapshot.
 
-## Publication compatibility
+## Publication compatibility gate
 
-The default app now loads morphgnt-v6.12. Public source archives include the approved native editions. Historical 2022 users should explicitly pin commit 448be243aef64d3ee4465632ab881877be76266a or use a local clone. The public corpus release workflow checks rights, hashes, archive scope and a fresh clone app. The isolated software tag mechanism above remains optional, not a prerequisite for a normal corpus release.
+The default app now loads morphgnt-v6.12. Public source archives include the approved native editions. Historical 2022 users should explicitly pin commit 448be243aef64d3ee4465632ab881877be76266a or use a local clone. The public corpus release workflow checks rights, hashes, archive scope and a fresh clone app. The isolated software tag mechanism above remains optional, not a prerequisite for a normal corpus release. Do not publish a stable software release from an orphan software-only tree as the latest release of the corpus repository: TF's /releases/latest discovery and complete.zip fallback require corpus data (issue #60). For optional software-only prereleases use --prerelease and --verify-tag; the supported default tf.app.use now targets the corpus release. The pinned historical app remains a separate compatibility path.
 
 ## Run the converter
 
@@ -116,9 +116,7 @@ those operations implies morphological or textual identity across editions.
   request to bundle them is a separate data-publication decision, covered
   by `release/source_rights.json` and issue #16.
 - **Existing Git-tracked legacy TF:** remains accessible for historical
-  audits and the original remote 2022 app. Current `git archive` still
-  contains `tf/2022` for compatibility, but omits the original `programs/`
-  notebook. A source snapshot is **not** a substitute for the reviewed
+  audits and the original remote 2022 app. Current `git archive` excludes both `tf/2022` and `programs/`; ordinary clones retain them. A source snapshot is **not** a substitute for the reviewed
   code-only ZIP. See #33 for the pending rights and compatibility migration.
 
 The ZIP manifest proves byte-for-byte containment against the selected
