@@ -27,10 +27,14 @@ jobs:
           git clone https://github.com/Faithlife/SBLGNT.git "$RUNNER_TEMP/faithlife"
           git -C "$RUNNER_TEMP/faithlife" checkout c4d241a9c1c479a55b989ba35a4976c1d0b8052c
           python -m scripts.build_faithlife_text_tf --source-dir "$RUNNER_TEMP/faithlife" --output "$RUNNER_TEMP/text"
-          python -m scripts.export_pages --source "$RUNNER_TEMP/faithlife" --tf "$RUNNER_TEMP/text" --output site/data
+          sha256sum -c data-notices/SHA256SUMS
+          python -m scripts.export_pages --morph-tf tf/morphgnt-v6.12 --source "$RUNNER_TEMP/faithlife" --tf "$RUNNER_TEMP/text" --output site/data
           node --check site/reader.js
+          node --check site/morphology.js
       - if: github.event_name == 'push' || inputs.deploy
-        run: python -m scripts.release_rights --mode distribute --candidate faithlife-text-v1.2
+        run: |
+          python -m scripts.release_rights --mode distribute --candidate faithlife-text-v1.2
+          python -m scripts.release_rights --mode distribute --candidate morphgnt-base-v6.12
       - if: github.event_name == 'push' || inputs.deploy
         uses: actions/configure-pages@v5
       - if: github.event_name == 'push' || inputs.deploy
