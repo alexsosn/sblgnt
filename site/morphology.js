@@ -53,6 +53,12 @@ async function search(){
  await load();
  const lemma=norm($("m-lemma").value.trim()),surface=norm($("m-surface").value.trim());
  const filters=fields.map(f=>[f,$("m-"+f).value]).filter(x=>x[1]);
+ const url=new URL(location.href);
+ for(const key of ["lemma","surface",...fields]){
+  const value=$("m-"+key).value.trim();
+  if(value)url.searchParams.set("m-"+key,value);else url.searchParams.delete("m-"+key);
+ }
+ url.hash="morphology";history.replaceState(null,"",url);
  hits=[];shown=0;$("morph-results").replaceChildren();
  if(!lemma&&!surface&&!filters.length){$("morph-status").textContent="Specify a lemma, word form or grammatical category."; $("morph-more").hidden=true;return;}
  for(const v of corpus)v.words.forEach((w,i)=>{
@@ -65,4 +71,12 @@ async function search(){
 $("morph-load").onclick=async()=>{try{await load();$("morph-load").hidden=true;}catch(e){$("morph-status").textContent=e.message;}};
 form.addEventListener("submit",e=>{e.preventDefault();search();});
 $("morph-more").onclick=render;
+const params=new URLSearchParams(location.search);
+if(["lemma","surface",...fields].some(k=>params.has("m-"+k))){
+ load().then(()=>{
+  for(const key of ["lemma","surface",...fields])$("m-"+key).value=params.get("m-"+key)||"";
+  $("morph-load").hidden=true;search();
+ }).catch(e=>{$("morph-status").textContent=e.message;});
+}
+
 })();
