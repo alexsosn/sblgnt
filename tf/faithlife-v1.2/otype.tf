@@ -1,0 +1,17 @@
+@node
+@AnnotationScope=orthographic whitespace tokens ONLY; no MorphGNT morphology
+@Converter=alexsosn/sblgnt:scripts/build_faithlife_text_tf.py
+@Edition=SBLGNT v1.2 + January 2025 whitespace fixes
+@Name=SBLGNT v1.2 (Faithlife official text-only candidate)
+@Rights=CC BY 4.0; publication subject to provenance/release review
+@Source=https://github.com/Faithlife/SBLGNT
+@Version=faithlife-v1.2-source-c4d241a9c1c4
+@sourceCommit=c4d241a9c1c479a55b989ba35a4976c1d0b8052c
+@valueType=str
+@writtenBy=Text-Fabric
+@dateWritten=2026-12-27T08:55:43+00:00Z
+
+1-137741	token
+137742-137768	book
+137769-138028	chapter
+138029-145967	verse
