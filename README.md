@@ -4,18 +4,11 @@ The Zenodo badge tracks this maintenance fork. The original CenterBLC v1.0.0 rem
 
 # SBLGNT Text-Fabric corpus and converter
 
-## Converter-only software distribution
+## Published datasets and release archives
 
-The release artifact is a reproducible source-code ZIP containing converters, audits, TF app profiles and documentation, including [the unified converter](docs/UNIFIED_NATIVE_TF.md). It contains no upstream Greek text or generated TF corpus; upstream **data redistribution** permissions are not a gate for this software artifact. Build/verify using [the code-only release guide](docs/CONVERTER_RELEASE.md).
+The main branch contains [official SBLGNT v1.2](tf/faithlife-v1.2) (CC BY 4.0) and [MorphGNT v6.12](tf/morphgnt-v6.12) (CC BY-SA 3.0 morphology; CC BY 4.0 text). See [data notices](data-notices/README.md).
 
-Git checkouts **and GitHub-generated source ZIP/TAR snapshots** still contain
-the historical `tf/2022` corpus, needed by Text-Fabric 13.1.0's legacy
-automatic `tf.app.use(..., version="2022")` downloads. New snapshots omit
-only the original `programs/` notebook through `.gitattributes export-ignore`,
-while `git clone` and older snapshots still include it. **Do not use these
-archives as a software-only distribution.** Use the independently verified
-[converter ZIP](docs/CONVERTER_RELEASE.md); full legacy migration remains
-[#33](https://github.com/alexsosn/sblgnt/issues/33).
+Public source archives exclude inherited tf/2022 and programs via export-ignore; ordinary clones retain them for historical/local research. Use a clone or the historical pinned commit 448be243aef64d3ee4465632ab881877be76266a for legacy data. The old unpinned remote 2022 download is no longer guaranteed. The separate [code-only ZIP](docs/CONVERTER_RELEASE.md) remains optional.
 
 ## Reproducible local quickstart
 
@@ -23,7 +16,7 @@ For a first local, four-source native Text-Fabric build, use **Python 3.12**,
 `git` and two clean, immutable upstream source checkouts. The example output
 directory does not already exist: the converter refuses to overwrite an
 existing corpus. It generates local data from upstream sources you obtain
-yourself. The generated TF corpus is **not distributed** by this project.
+yourself. The unified four-layer build remains local; the two standalone editions are published.
 
 ```bash
 git clone https://github.com/alexsosn/sblgnt.git sblgnt
@@ -77,16 +70,7 @@ The common verse hierarchy supports four-source **same-verse** queries with
 John 7:53–8:11, whereas pinned MorphGNT has no morphology for those twelve
 verses. An unannotated apparatus verse is not a missing text verse.
 
-The `git clone` above obtains the historical `tf/2022` corpus and
-`programs/` notebook. **GitHub-generated source archives** at newer
-commits still include `tf/2022` to preserve legacy Text-Fabric automatic
-downloads, but exclude the old notebook. Git clones and
-GitHub-generated source archives are **not code-only** and are not
-approved software-only distributions. For the
-reviewed converter use the separately validated ZIP in
-[the release guide](docs/CONVERTER_RELEASE.md). Corpus publication and
-historical redistribution rights remain subject to
-[independent source-rights review](docs/RELEASE_RIGHTS.md).
+The clone also retains historical data and conversion programs. Public release archives exclude unverified legacy enrichment. See [source rights](docs/RELEASE_RIGHTS.md).
 
 ## Run your own cross-edition search from the terminal
 
