@@ -27,12 +27,16 @@ def build(base,source,output):
             missing.add(lemma)
             continue
         for f,k in fields.items():
-            value=record.get(k)
-            if value is None:continue
-            if isinstance(value,list): value=" ".join(map(str,value))
-            elif isinstance(value,(int,str)):value=str(value)
-            else:raise ValueError((lemma,k,value))
-            if value:features[f][n]=value
+            candidates=record if isinstance(record,list) else [record]
+            values=[]
+            for candidate in candidates:
+                if not isinstance(candidate,dict):raise ValueError((lemma,candidate))
+                value=candidate.get(k)
+                if value is None:continue
+                for item in (value if isinstance(value,list) else [value]):
+                    if not isinstance(item,(int,str)):raise ValueError((lemma,k,item))
+                    if str(item) and str(item) not in values:values.append(str(item))
+            if values:features[f][n]=(" " if f in ("strongs","gk") else " | ").join(values)
     md={"":{"source":URL,"sourceRevision":REV,"license":"CC BY-SA 4.0"}}
     for f,k in fields.items():
         md[f]={"valueType":"str","description":f"Tauber lemma-level {k}; exact NFC match, not contextual sense assignment"}
