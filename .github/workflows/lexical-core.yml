@@ -32,3 +32,15 @@ jobs:
           name: sblgnt-lex-graph
           path: local/lex-graph/*.tf
           if-no-files-found: error
+      - name: Verify native lexical research queries
+        run: |
+          python - <<'PY'
+          from tf.fabric import Fabric
+          a=Fabric(locations="local/lex-graph",silent="deep").load("lemma lexeme lex_freq morph_case morph_pos")
+          assert a
+          query="lex lemma=λόγος\n<lexeme- word morph_case=genitive"
+          result=a.S.search(query)
+          expected={(lex,n) for lex in a.F.otype.s("lex") if a.F.lemma.v(lex)=="λόγος" for n in a.E.lexeme.t(lex) if a.F.morph_case.v(n)=="genitive"}
+          assert expected and set(result)==expected
+          print("Native lexical query:",len(result),"genitive occurrences of λόγος")
+          PY
