@@ -16,13 +16,19 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install text-fabric==13.1.0
-      - run: python -m scripts.build_lexical_core --output local/lexical-core
-      - run: python -m scripts.build_lexical_core --output local/lexical-core-repeat
+      - run: python -m scripts.build_lexical_core --output local/lexical-core --lex-graph local/lex-graph
+      - run: python -m scripts.build_lexical_core --output local/lexical-core-repeat --lex-graph local/lex-graph-repeat
       - run: diff -r --exclude=.tf local/lexical-core local/lexical-core-repeat
+      - run: diff -r --exclude=.tf local/lex-graph local/lex-graph-repeat
       - uses: actions/upload-artifact@v4
         with:
           name: sblgnt-lexical-core
           path: |
             local/lexical-core/*.tf
             local/lexical-core/manifest.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sblgnt-lex-graph
+          path: local/lex-graph/*.tf
           if-no-files-found: error
