@@ -35,6 +35,8 @@ function inspect(w,v){
  node("dt",f,dl);node("dd",w["morph_"+f].replaceAll("_"," "),dl);}
  const b=node("button","Find all occurrences of this lemma",panel);b.type="button";
  b.onclick=()=>{form.reset();$("m-lemma").value=w.lemma;search();};
+ const link=node("a","Open dictionary entry",panel);
+ link.href="?lex-q="+encodeURIComponent(w.lemma)+"&lex-field=lemma&lex-exact=1&lex-pos="+encodeURIComponent(w.morph_pos)+"#lexicon";
 }
 function render(){
  for(const hit of hits.slice(shown,shown+40)){
