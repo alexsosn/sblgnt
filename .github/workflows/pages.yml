@@ -41,6 +41,16 @@ jobs:
           node --check site/reader.js
           node --check site/morphology.js
           node --check site/lexicon.js
+      - name: Browser regression tests
+        run: |
+          npm install --prefix "$RUNNER_TEMP/browser" playwright@1.58.2
+          "$RUNNER_TEMP/browser/node_modules/.bin/playwright" install --with-deps chromium firefox
+          python -m http.server 8000 --bind 127.0.0.1 --directory site > /tmp/sblgnt-http.log 2>&1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/ >/dev/null && break; sleep 1; done
+          NODE_PATH="$RUNNER_TEMP/browser/node_modules" node site/browser-smoke.cjs
+          rm site/browser-smoke.cjs
       - if: github.event_name == 'push' || inputs.deploy
         run: |
           python -m scripts.release_rights --mode distribute --candidate faithlife-text-v1.2
