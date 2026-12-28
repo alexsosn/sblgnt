@@ -24,10 +24,12 @@ def build(base,mappings,source,output):
         for head in re.split(r"[,/]",row[3]):
             by_head[key(head.strip())].append(i)
     assert len(rows)>5000
-    a=Fabric(locations=[str(base),str(mappings)],silent="deep").load("lemma strongs")
+    a=Fabric(locations=[str(base),str(mappings)],silent="deep").load("lemma strongs morph_pos")
     assert a and a.F.otype.maxSlot==137554
     features={f:{} for f in ("step_gloss","step_ids","step_match")}
     missing=set()
+    diagnostics=[]
+    pos_types={"adjective":{"A"},"adverb":{"ADV"},"noun":{"N"},"verb":{"V"},"preposition":{"PREP"},"conjunction":{"CONJ","COND"},"definite_article":{"ART"},"interjection":{"INTJ"},"personal_pronoun":{"PERP","REFP","POSP"},"relative_pronoun":{"RELP"},"demonstrative_pronoun":{"DEMP"},"interrogative_indefinite_pronoun":{"INTG","IMPP"},"particle":{"PART","NEG"}}
     for lex in a.F.otype.s("lex"):
         lemma=a.F.lemma.v(lex)
         nums=[int(s) for s in (a.F.strongs.v(lex) or "").split() if s.isdigit()]
@@ -40,7 +42,15 @@ def build(base,mappings,source,output):
             status="head_only_candidate"
         if not matches:
             missing.add(lemma)
+            diagnostics.append({"lemma":lemma,"pos":a.F.morph_pos.v(lex),"frequency":len(a.E.oslots.s(lex)),"strongs":nums,"number_candidates":[{"head":rows[i][3],"morph":rows[i][5],"gloss":rows[i][6]} for i in sorted(numbered)]})
             continue
+        pos=a.F.morph_pos.v(lex)
+        compatible={i for i in matches if rows[i][5].split(":")[-1].split("-")[0].upper() in pos_types.get(pos,set())}
+        if compatible:
+            matches=compatible
+            status += "_pos_supported"
+        else:
+            status += "_pos_unconfirmed"
         selected=[rows[i] for i in sorted(matches)]
         glosses=list(dict.fromkeys(r[6].strip() for r in selected if r[6].strip()))
         ids=list(dict.fromkeys(r[1].split()[0] for r in selected if r[1].strip()))
@@ -58,6 +68,9 @@ def build(base,mappings,source,output):
     for f,v in features.items():assert dict(b.Fs(f).items())==v
     report={"source":SOURCE,"revision":REV,"source_sha256":hashlib.sha256(source.read_bytes()).hexdigest(),"rows":len(rows),"coverage":{f:{"words":sum(n<=a.F.otype.maxSlot for n in v),"lex":sum(n>a.F.otype.maxSlot for n in v)} for f,v in features.items()},"match_status":dict(__import__("collections").Counter(features["step_match"].values())),"unmatched_lemmas":sorted(missing)}
     (output/"manifest.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
+    diagnostics.sort(key=lambda d:(-d["frequency"],d["lemma"],d["pos"]))
+    (output/"unmatched.json").write_text(json.dumps(diagnostics,ensure_ascii=False,indent=2))
+    print("Most frequent unmatched:",json.dumps(diagnostics[:20],ensure_ascii=False))
     print(json.dumps({k:v for k,v in report.items() if k!="unmatched_lemmas"}))
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
