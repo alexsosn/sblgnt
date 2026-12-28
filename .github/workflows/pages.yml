@@ -11,6 +11,9 @@ on:
     paths:
       - site/**
       - scripts/export_pages.py
+      - scripts/build_lexical_core.py
+      - scripts/build_lemma_mappings.py
+      - scripts/build_step_lexicon.py
       - .github/workflows/pages.yml
 permissions:
   contents: read
@@ -22,15 +25,22 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install text-fabric==13.1.0
+      - run: pip install text-fabric==13.1.0 pyyaml
       - run: |
           git clone https://github.com/Faithlife/SBLGNT.git "$RUNNER_TEMP/faithlife"
           git -C "$RUNNER_TEMP/faithlife" checkout c4d241a9c1c479a55b989ba35a4976c1d0b8052c
           python -m scripts.build_faithlife_text_tf --source-dir "$RUNNER_TEMP/faithlife" --output "$RUNNER_TEMP/text"
           sha256sum -c data-notices/SHA256SUMS
-          python -m scripts.export_pages --morph-tf tf/morphgnt-v6.12 --source "$RUNNER_TEMP/faithlife" --tf "$RUNNER_TEMP/text" --output site/data
+          python -m scripts.build_lexical_core --output "$RUNNER_TEMP/lexical-core" --lex-graph "$RUNNER_TEMP/lex-graph"
+          curl --fail --location --retry 3 https://raw.githubusercontent.com/jtauber/greek-lemma-mappings/255d130d2f4d16937cf02fc7336a23206e9f93ea/lexemes.yaml -o "$RUNNER_TEMP/lexemes.yaml"
+          curl --fail --location --retry 3 'https://raw.githubusercontent.com/STEPBible/STEPBible-Data/5de0a47f35f0fc13dfe1430d104e5db8a4285f9c/Lexicons/TBESG%20-%20Translators%20Brief%20lexicon%20of%20Extended%20Strongs%20for%20Greek%20-%20STEPBible.org%20CC%20BY.txt' -o "$RUNNER_TEMP/tbesg.tsv"
+          echo "734a5b64a1152f67604bf09d32f15c0ba537151961752fcf168087b41b4d93ea  $RUNNER_TEMP/tbesg.tsv" | sha256sum -c
+          python -m scripts.build_lemma_mappings --base "$RUNNER_TEMP/lex-graph" --source "$RUNNER_TEMP/lexemes.yaml" --output "$RUNNER_TEMP/mappings"
+          python -m scripts.build_step_lexicon --base "$RUNNER_TEMP/lex-graph" --mappings "$RUNNER_TEMP/mappings" --source "$RUNNER_TEMP/tbesg.tsv" --output "$RUNNER_TEMP/step"
+          python -m scripts.export_pages --lex-graph "$RUNNER_TEMP/lex-graph" --mappings "$RUNNER_TEMP/mappings" --step "$RUNNER_TEMP/step" --morph-tf tf/morphgnt-v6.12 --source "$RUNNER_TEMP/faithlife" --tf "$RUNNER_TEMP/text" --output site/data
           node --check site/reader.js
           node --check site/morphology.js
+          node --check site/lexicon.js
       - if: github.event_name == 'push' || inputs.deploy
         run: |
           python -m scripts.release_rights --mode distribute --candidate faithlife-text-v1.2
