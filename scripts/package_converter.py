@@ -21,6 +21,7 @@ REQUIRED_SCRIPTS = (
     "benchmark_local_tf.py",
     "build_base_tf.py",
     "build_lexical_core.py",
+    "build_lemma_mappings.py",
     "build_faithlife_apparatus_tf.py",
     "build_faithlife_text_tf.py",
     "build_faithlife_xml_tf.py",
