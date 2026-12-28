@@ -11,8 +11,28 @@ from scripts.build_base_tf import strip_volatile_tf_timestamps
 def alphabet_key(s):
     return "".join(c for c in ud.normalize("NFD",s.casefold()) if not ud.combining(c))
 
+# BHSA-inspired aliases, not an assertion of cross-language grammatical identity.
+# Greek tense categories retain their distinctions; no Hebrew stem equivalents.
+ALIASES = {
+    "sp": ("morph_pos", {"adjective":"adjv","conjunction":"conj","adverb":"advb",
+        "interjection":"intj","noun":"subs","preposition":"prep","verb":"verb",
+        "definite_article":"art","demonstrative_pronoun":"prde",
+        "interrogative_indefinite_pronoun":None,"personal_pronoun":"prps",
+        "relative_pronoun":None,"particle":None}),
+    "gn": ("morph_gender", {"masculine":"m","feminine":"f","neuter":"n"}),
+    "nu": ("morph_number", {"singular":"sg","plural":"pl"}),
+    "ps": ("morph_person", {"first":"p1","second":"p2","third":"p3"}),
+    "vt": ("morph_tense", {"present":"pres","imperfect":"impf","future":"fut",
+        "aorist":"aor","perfect":"perf","pluperfect":"plup"}),
+    "case": ("morph_case", {"nominative":"nom","genitive":"gen","dative":"dat",
+        "accusative":"acc","vocative":"voc"}),
+    "mood": ("morph_mood", None),
+    "voice": ("morph_voice", None),
+    "degree": ("morph_degree", None),
+}
+
 def build(base,output):
-    api=Fabric(locations=str(base),silent="deep").load("lemma")
+    api=Fabric(locations=str(base),silent="deep").load("lemma word "+" ".join(sorted({source for source,_ in ALIASES.values()})))
     assert api and api.F.otype.maxSlot==137554
     slots=api.F.otype.s("word")
     assert len(slots)==137554
@@ -23,21 +43,34 @@ def build(base,output):
     features={"lemma_freq":{n:counts[l] for n,l in lemmas.items()},
               "dict_abc_order":{n:order[l] for n,l in lemmas.items()},
               "lemma_search_key":{n:alphabet_key(l) for n,l in lemmas.items()}}
+    features.update({"lex_utf8":lemmas,"g_word_utf8":{n:api.F.word.v(n) for n in slots},
+                     "languageISO":{n:"grc" for n in slots}})
+    for name,(source,mapping) in ALIASES.items():
+        values={}
+        for n in slots:
+            raw=api.Fs(source).v(n)
+            if raw is None: continue
+            value=raw if mapping is None else mapping[raw]
+            if value is not None: values[n]=value
+        features[name]=values
     hashes={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(base.glob("*.tf")) if p.is_file()}
     metadata={"":{"source":"MorphGNT SBLGNT v6.12","license":"CC BY-SA 3.0","baseFingerprint":hashlib.sha256(json.dumps(hashes,sort_keys=True).encode()).hexdigest()},
       "lemma_freq":{"valueType":"int","description":"Frequency of exact source lemma across all base slots"},
       "dict_abc_order":{"valueType":"int","description":"Deterministic one-based Greek alphabetic lemma rank, accent-insensitive primary key; not legacy manual rank"},
       "lemma_search_key":{"valueType":"str","description":"Casefolded accent-insensitive Greek lookup key; source lemma unchanged"}}
+    for name in features:
+        if name not in metadata:
+            metadata[name]={"valueType":"str","description":"BHSA-inspired source-local alias; original MorphGNT annotation retained; Greek-specific categories are extensions"}
     output.mkdir(parents=True,exist_ok=False)
     assert Fabric(locations=str(output),silent="deep").save(nodeFeatures=features,metaData=metadata)
     strip_volatile_tf_timestamps(output)
-    loaded=Fabric(locations=[str(base),str(output)],silent="deep").load("lemma lemma_freq dict_abc_order lemma_search_key")
+    loaded=Fabric(locations=[str(base),str(output)],silent="deep").load("lemma "+" ".join(features))
     assert loaded
     for name,values in features.items():
         assert dict(loaded.Fs(name).items())==values,name
     assert sum(counts.values())==len(slots)
     assert sum(1 for n in slots if loaded.F.lemma_freq.v(n)==1)==sum(v==1 for v in counts.values())
-    (output/"manifest.json").write_text(json.dumps({"base_sha256":hashes,"slots":len(slots),"lemmas":len(counts),"features":list(features)},indent=2))
+    (output/"manifest.json").write_text(json.dumps({"base_sha256":hashes,"slots":len(slots),"lemmas":len(counts),"features":{name:len(values) for name,values in features.items()},"alias_rules":ALIASES},indent=2))
     print("Lexical core:",len(slots),"slots;",len(counts),"distinct exact lemmas;",len(features),"native features")
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
