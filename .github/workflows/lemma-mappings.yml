@@ -1,0 +1,30 @@
+name: Greek lemma mappings
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - scripts/build_lemma_mappings.py
+      - .github/workflows/lemma-mappings.yml
+permissions:
+  contents: read
+jobs:
+  mappings:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install text-fabric==13.1.0 pyyaml
+      - run: python -m scripts.build_lexical_core --output local/lexical-core --lex-graph local/lex-graph
+      - run: curl --fail --location --retry 3 https://raw.githubusercontent.com/jtauber/greek-lemma-mappings/255d130d2f4d16937cf02fc7336a23206e9f93ea/lexemes.yaml -o /tmp/lexemes.yaml
+      - run: python -m scripts.build_lemma_mappings --base local/lex-graph --source /tmp/lexemes.yaml --output local/lemma-mappings
+      - run: python -m scripts.build_lemma_mappings --base local/lex-graph --source /tmp/lexemes.yaml --output local/lemma-mappings-repeat
+      - run: diff -r --exclude=.tf local/lemma-mappings local/lemma-mappings-repeat
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sblgnt-lemma-mappings
+          path: |
+            local/lemma-mappings/*.tf
+            local/lemma-mappings/manifest.json
+          if-no-files-found: error
