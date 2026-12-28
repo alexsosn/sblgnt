@@ -6,7 +6,7 @@ on:
       - scripts/build_lexical_core.py
       - .github/workflows/lexical-core.yml
 permissions:
-  contents: read
+  contents: write
 jobs:
   lexical:
     runs-on: ubuntu-latest
@@ -39,8 +39,32 @@ jobs:
           a=Fabric(locations="local/lex-graph",silent="deep").load("lemma lexeme lex_freq morph_case morph_pos")
           assert a
           query="lex lemma=λόγος\n<lexeme- word morph_case=genitive"
-          result=a.S.search(query)
+          result=list(a.S.search(query))
           expected={(lex,n) for lex in a.F.otype.s("lex") if a.F.lemma.v(lex)=="λόγος" for n in a.E.lexeme.t(lex) if a.F.morph_case.v(n)=="genitive"}
           assert expected and set(result)==expected
           print("Native lexical query:",len(result),"genitive occurrences of λόγος")
           PY
+      - name: Package and publish validated lexical data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import zipfile,hashlib
+          out=Path("dist");out.mkdir()
+          for kind in ("lexical-core","lex-graph"):
+              root=Path("local")/kind
+              archive=out/f"sblgnt-{kind}-1.0.zip"
+              with zipfile.ZipFile(archive,"w",compression=zipfile.ZIP_DEFLATED) as z:
+                  for p in sorted(root.glob("*.tf")):
+                      if p.is_file(): z.write(p,f"{kind}/{p.name}")
+                  z.write("local/lexical-core/manifest.json","manifest.json")
+                  for p in sorted(Path("data-notices").iterdir()):
+                      if p.is_file(): z.write(p,p.as_posix())
+                  z.write("CITATION.cff","CITATION.cff")
+          (out/"SHA256SUMS").write_text("".join(hashlib.sha256(p.read_bytes()).hexdigest()+"  "+p.name+"\n" for p in sorted(out.glob("*.zip"))))
+          PY
+          (cd dist && sha256sum -c SHA256SUMS)
+          if ! gh release view lexical-v1.0.0 >/dev/null 2>&1; then
+            gh release create lexical-v1.0.0 dist/*.zip dist/SHA256SUMS --target "$GITHUB_SHA" --latest=false --title "SBLGNT lexical graph and feature module 1.0.0" --notes "MorphGNT v6.12 base with reproducible lexical statistics, BHSA-inspired aliases, transliteration and 5,535 lemma/POS nodes. Original source licenses retained: CC BY-SA 3.0 morphology, CC BY 4.0 text. No external dictionary data. Existing base node IDs preserved."
+          fi
