@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - scripts/build_lemma_mappings.py
+      - scripts/build_step_lexicon.py
       - .github/workflows/lemma-mappings.yml
 permissions:
   contents: read
@@ -27,4 +28,15 @@ jobs:
           path: |
             local/lemma-mappings/*.tf
             local/lemma-mappings/manifest.json
+          if-no-files-found: error
+      - run: curl --fail --location --retry 3 'https://raw.githubusercontent.com/STEPBible/STEPBible-Data/5de0a47f35f0fc13dfe1430d104e5db8a4285f9c/Lexicons/TBESG%20-%20Translators%20Brief%20lexicon%20of%20Extended%20Strongs%20for%20Greek%20-%20STEPBible.org%20CC%20BY.txt' -o /tmp/tbesg.tsv
+      - run: python -m scripts.build_step_lexicon --base local/lex-graph --mappings local/lemma-mappings --source /tmp/tbesg.tsv --output local/step-lexicon
+      - run: python -m scripts.build_step_lexicon --base local/lex-graph --mappings local/lemma-mappings --source /tmp/tbesg.tsv --output local/step-lexicon-repeat
+      - run: diff -r --exclude=.tf local/step-lexicon local/step-lexicon-repeat
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sblgnt-step-lexicon
+          path: |
+            local/step-lexicon/*.tf
+            local/step-lexicon/manifest.json
           if-no-files-found: error
