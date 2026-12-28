@@ -73,7 +73,7 @@ async function open(id,scroll=false){
  $("lex-gloss").textContent=entry.step_gloss??"";
  $("lex-dictform").textContent=entry.lemma_dictform??"";
  $("lex-match").textContent=entry.step_match?entry.step_match.replaceAll("_"," "):"";
- const u=new URL(location.href);u.searchParams.set("lex",id);u.hash="lexicon";history.replaceState(null,"",u);
+ const u=new URL(location.href);u.searchParams.set("lex",id);u.searchParams.delete("lex-pos");u.hash="lexicon";history.replaceState(null,"",u);
  await tab("definition");if(scroll&&matchMedia("(max-width:680px)").matches)$("lex-heading").scrollIntoView({block:"start"});
  }catch(e){if(epoch===request)$("lex-heading").textContent="Entry unavailable: "+e.message;}
 }
@@ -83,4 +83,5 @@ for(const b of document.querySelectorAll("[data-lex-tab]"))b.onclick=()=>tab(b.d
 const p=new URLSearchParams(location.search);
 if(p.has("lex-q")){$("lex-query").value=p.get("lex-q");$("lex-field").value=p.get("lex-field")||"lemma";$("lex-exact").checked=p.get("lex-exact")==="1";search();}
 if(/^\d+$/.test(p.get("lex")||""))open(p.get("lex"));
+else if(p.has("lex-pos")&&p.has("lex-q"))index().then(rows=>{const found=rows.find(r=>r.lemma===p.get("lex-q")&&r.morph_pos===p.get("lex-pos"));if(found)open(found.id);}).catch(e=>{$("lex-status").textContent=e.message;});
 })();
