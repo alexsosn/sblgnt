@@ -8,6 +8,10 @@ REV="5de0a47f35f0fc13dfe1430d104e5db8a4285f9c"
 SOURCE="https://github.com/STEPBible/STEPBible-Data"
 def key(s):
     return "".join(c for c in unicodedata.normalize("NFD",s.casefold()) if not unicodedata.combining(c))
+# Reviewed against pinned TBESG rows and Tauber Strong mappings.
+# These are dictionary-entry candidates, never replacement source lemmas.
+REVIEWED_ALIASES = [["ἀποκρίνομαι",611,"ἀποκρίνω"],["οὕτω(ς)",3779,"οὕτως"],["πορεύομαι",4198,"πορεύω"],["ἀποθνῄσκω",599,"ἀποθνήσκω"],["φοβέομαι",5399,"φοβέω"],["ἀπόλλυμι",622,"ἀπολλύω"],["εὐαγγελίζω",2097,"εὐαγγελίζομαι"],["Ἡρῴδης",2264,"Ἡρώδης"],["δείκνυμι",1166,"δεικνύω"],["ἐκπορεύομαι",1607,"ἐκπορεύω"],["ἔξεστι(ν)",1832,"ἔξεστι"],["προσκαλέομαι",4341,"προσκαλέω"],["Μαριάμ",3137,"Μαρία"],["ὀμνύω",3660,"ὄμνυμι"],["Ἕλλην",1672,"Ἕλλην=Ἕλλην"],["μιμνῄσκομαι",3403,"μιμνήσκω"],["χαρίζομαι",5483,"χαρίζω"],["τεσσεράκοντα",5062,"τεσσαράκοντα"],["ἐκλέγομαι",1586,"ἐκλέγω"],["ἕνεκεν",1752,"ἕνεκα"]]
+ALIAS_INDEX={(key(lemma),number):key(head) for lemma,number,head in REVIEWED_ALIASES}
 def build(base,mappings,source,output):
     rows=[]
     by_number=defaultdict(list)
@@ -41,6 +45,13 @@ def build(base,mappings,source,output):
             matches=spelled
             status="head_only_candidate"
         if not matches:
+            matches={i for i in numbered for number in nums
+                     if int(rows[i][0][1:])==number
+                     and (key(lemma),number) in ALIAS_INDEX
+                     and ALIAS_INDEX[key(lemma),number] in
+                         {key(h.strip()) for h in re.split(r"[,/]",rows[i][3])}}
+            status="reviewed_number_alias"
+        if not matches:
             missing.add(lemma)
             diagnostics.append({"lemma":lemma,"pos":a.F.morph_pos.v(lex),"frequency":len(a.E.oslots.s(lex)),"strongs":nums,"number_candidates":[{"head":rows[i][3],"morph":rows[i][5],"gloss":rows[i][6]} for i in sorted(numbered)]})
             continue
@@ -66,7 +77,7 @@ def build(base,mappings,source,output):
     b=Fabric(locations=[str(base),str(mappings),str(output)],silent="deep").load(" ".join(features))
     assert b
     for f,v in features.items():assert dict(b.Fs(f).items())==v
-    report={"source":SOURCE,"revision":REV,"source_sha256":hashlib.sha256(source.read_bytes()).hexdigest(),"rows":len(rows),"coverage":{f:{"words":sum(n<=a.F.otype.maxSlot for n in v),"lex":sum(n>a.F.otype.maxSlot for n in v)} for f,v in features.items()},"match_status":dict(__import__("collections").Counter(features["step_match"].values())),"unmatched_lemmas":sorted(missing)}
+    report={"source":SOURCE,"revision":REV,"source_sha256":hashlib.sha256(source.read_bytes()).hexdigest(),"rows":len(rows),"coverage":{f:{"words":sum(n<=a.F.otype.maxSlot for n in v),"lex":sum(n>a.F.otype.maxSlot for n in v)} for f,v in features.items()},"match_status":dict(__import__("collections").Counter(features["step_match"].values())),"unmatched_lemmas":sorted(missing),"reviewed_aliases":REVIEWED_ALIASES}
     (output/"manifest.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
     diagnostics.sort(key=lambda d:(-d["frequency"],d["lemma"],d["pos"]))
     (output/"unmatched.json").write_text(json.dumps(diagnostics,ensure_ascii=False,indent=2))
