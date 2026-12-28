@@ -11,6 +11,7 @@ def key(s):
 # Reviewed against pinned TBESG rows and Tauber Strong mappings.
 # These are dictionary-entry candidates, never replacement source lemmas.
 REVIEWED_ALIASES = [["ἀποκρίνομαι",611,"ἀποκρίνω"],["οὕτω(ς)",3779,"οὕτως"],["πορεύομαι",4198,"πορεύω"],["ἀποθνῄσκω",599,"ἀποθνήσκω"],["φοβέομαι",5399,"φοβέω"],["ἀπόλλυμι",622,"ἀπολλύω"],["εὐαγγελίζω",2097,"εὐαγγελίζομαι"],["Ἡρῴδης",2264,"Ἡρώδης"],["δείκνυμι",1166,"δεικνύω"],["ἐκπορεύομαι",1607,"ἐκπορεύω"],["ἔξεστι(ν)",1832,"ἔξεστι"],["προσκαλέομαι",4341,"προσκαλέω"],["Μαριάμ",3137,"Μαρία"],["ὀμνύω",3660,"ὄμνυμι"],["Ἕλλην",1672,"Ἕλλην=Ἕλλην"],["μιμνῄσκομαι",3403,"μιμνήσκω"],["χαρίζομαι",5483,"χαρίζω"],["τεσσεράκοντα",5062,"τεσσαράκοντα"],["ἐκλέγομαι",1586,"ἐκλέγω"],["ἕνεκεν",1752,"ἕνεκα"]]
+REVIEWED_ALIASES += [["ἐπιλαμβάνομαι",1949,"ἐπιλαμβάνω"],["εἰσπορεύομαι",1531,"εἰσπορεύω"],["κοιμάομαι",2837,"κοιμάω"],["μέχρι(ς)",3360,"μέχρι"],["χρυσοῦς",5552,"χρύσεος"],["ἑκατοντάρχης",1543,"ἑκατόνταρχος"],["Καφαρναούμ",2584,"Καπερναούμ"],["γεύομαι",1089,"γεύω"],["ἀνέχομαι",430,"ἀνέχω"],["ἐπαγγέλλομαι",1861,"ἐπαγγέλλω"],["πετεινόν",4071,"πετεινός"],["ἀμφότεροι",297,"ἀμφότερος"],["ἀφίσταμαι",868,"ἀφίστημι"],["ἐντέλλομαι",1781,"ἐντέλλω"],["διαλέγομαι",1256,"διαλέγω"],["ἐκπλήσσομαι",1605,"ἐκπλήσσω"],["κολλάομαι",2853,"κολλάω"],["προσλαμβάνομαι",4355,"προσλαμβάνω"],["εἴκοσι(ν)",1501,"εἴκοσι"],["ζῳοποιέω",2227,"ζωοποιέω"]]
 ALIAS_INDEX={(key(lemma),number):key(head) for lemma,number,head in REVIEWED_ALIASES}
 def build(base,mappings,source,output):
     rows=[]
@@ -30,7 +31,7 @@ def build(base,mappings,source,output):
     assert len(rows)>5000
     a=Fabric(locations=[str(base),str(mappings)],silent="deep").load("lemma strongs morph_pos")
     assert a and a.F.otype.maxSlot==137554
-    features={f:{} for f in ("step_gloss","step_ids","step_match")}
+    features={f:{} for f in ("step_gloss","step_ids","step_match","step_definition","step_entry_refs")}
     missing=set()
     diagnostics=[]
     pos_types={"adjective":{"A"},"adverb":{"ADV"},"noun":{"N"},"verb":{"V"},"preposition":{"PREP"},"conjunction":{"CONJ","COND"},"definite_article":{"ART"},"interjection":{"INTJ"},"personal_pronoun":{"PERP","REFP","POSP"},"relative_pronoun":{"RELP"},"demonstrative_pronoun":{"DEMP"},"interrogative_indefinite_pronoun":{"INTG","IMPP"},"particle":{"PART","NEG"}}
@@ -65,12 +66,19 @@ def build(base,mappings,source,output):
         selected=[rows[i] for i in sorted(matches)]
         glosses=list(dict.fromkeys(r[6].strip() for r in selected if r[6].strip()))
         ids=list(dict.fromkeys(r[1].split()[0] for r in selected if r[1].strip()))
+        # Full source articles are stored only on lexical nodes, not repeated on tokens.
+        # Keep each candidate's source row identity and original article together.
+        articles=[f"[TBESG row {i+1}; {rows[i][1]}] {rows[i][7]}" for i in sorted(matches) if rows[i][7].strip()]
+        if articles:features["step_definition"][lex]="\n\n".join(articles)
+        features["step_entry_refs"][lex]=" ".join(str(i+1) for i in sorted(matches))
         for n in (lex,*a.E.oslots.s(lex)):
             if glosses:features["step_gloss"][n]=" | ".join(glosses)
             if ids:features["step_ids"][n]=" ".join(ids)
             features["step_match"][n]=status
     md={"":{"source":SOURCE,"sourceRevision":REV,"license":"CC BY 4.0","attribution":"Tyndale House Cambridge and STEPBible.org"}}
     for f in features:md[f]={"valueType":"str","description":"Lemma-level TBESG candidates; not contextual sense assignments"}
+    md["step_definition"]["description"]="Original TBESG article markup, grouped by source candidate; lex nodes only"
+    md["step_entry_refs"]["description"]="One-based ordinal of parsed TBESG source records; lex nodes only"
     output.mkdir(parents=True,exist_ok=False)
     assert Fabric(locations=str(output),silent="deep").save(nodeFeatures=features,metaData=md)
     strip_volatile_tf_timestamps(output)
