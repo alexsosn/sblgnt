@@ -70,6 +70,7 @@ def export_lexicon(graph, mappings, step, output):
         fields=("lemma","morph_pos","lemma_translit","lemma_dictform","strongs","gk","step_gloss","step_match")
         row={"id":lex,"count":len(words)}
         row.update({f:a.Fs(f).v(lex) for f in fields if a.Fs(f).v(lex) is not None})
+        row["forms"]=sorted({a.F.word.v(w) for w in words})
         catalog.append(row)
         entry=dict(row)
         for f in ("step_definition","step_entry_refs","step_ids"):
