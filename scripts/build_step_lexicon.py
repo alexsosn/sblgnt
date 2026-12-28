@@ -1,0 +1,66 @@
+"""STEPBible TBESG lemma-level candidates, not contextual disambiguation."""
+import argparse,hashlib,json,re,unicodedata
+from collections import defaultdict
+from pathlib import Path
+from tf.fabric import Fabric
+from scripts.build_base_tf import strip_volatile_tf_timestamps
+REV="5de0a47f35f0fc13dfe1430d104e5db8a4285f9c"
+SOURCE="https://github.com/STEPBible/STEPBible-Data"
+def key(s):
+    return "".join(c for c in unicodedata.normalize("NFD",s.casefold()) if not unicodedata.combining(c))
+def build(base,mappings,source,output):
+    rows=[]
+    by_number=defaultdict(list)
+    by_head=defaultdict(list)
+    for line in source.read_text(encoding="utf-8-sig").splitlines():
+        p=line.split("\t")
+        if not re.fullmatch(r"G\d{4,5}",p[0]):continue
+        if len(p)<8:raise ValueError(f"Malformed lexical row: {p[0]}")
+        row=tuple(p[:8])
+        if not row[3]:continue
+        i=len(rows)
+        rows.append(row)
+        by_number[int(row[0][1:])].append(i)
+        for head in re.split(r"[,/]",row[3]):
+            by_head[key(head.strip())].append(i)
+    assert len(rows)>5000
+    a=Fabric(locations=[str(base),str(mappings)],silent="deep").load("lemma strongs")
+    assert a and a.F.otype.maxSlot==137554
+    features={f:{} for f in ("step_gloss","step_ids","step_match")}
+    missing=set()
+    for lex in a.F.otype.s("lex"):
+        lemma=a.F.lemma.v(lex)
+        nums=[int(s) for s in (a.F.strongs.v(lex) or "").split() if s.isdigit()]
+        numbered={i for n in nums for i in by_number[n]}
+        spelled=set(by_head.get(key(lemma),()))
+        matches=numbered & spelled
+        status="number_and_head"
+        if not matches:
+            matches=spelled
+            status="head_only_candidate"
+        if not matches:
+            missing.add(lemma)
+            continue
+        selected=[rows[i] for i in sorted(matches)]
+        glosses=list(dict.fromkeys(r[6].strip() for r in selected if r[6].strip()))
+        ids=list(dict.fromkeys(r[1].split()[0] for r in selected if r[1].strip()))
+        for n in (lex,*a.E.oslots.s(lex)):
+            if glosses:features["step_gloss"][n]=" | ".join(glosses)
+            if ids:features["step_ids"][n]=" ".join(ids)
+            features["step_match"][n]=status
+    md={"":{"source":SOURCE,"sourceRevision":REV,"license":"CC BY 4.0","attribution":"Tyndale House Cambridge and STEPBible.org"}}
+    for f in features:md[f]={"valueType":"str","description":"Lemma-level TBESG candidates; not contextual sense assignments"}
+    output.mkdir(parents=True,exist_ok=False)
+    assert Fabric(locations=str(output),silent="deep").save(nodeFeatures=features,metaData=md)
+    strip_volatile_tf_timestamps(output)
+    b=Fabric(locations=[str(base),str(mappings),str(output)],silent="deep").load(" ".join(features))
+    assert b
+    for f,v in features.items():assert dict(b.Fs(f).items())==v
+    report={"source":SOURCE,"revision":REV,"source_sha256":hashlib.sha256(source.read_bytes()).hexdigest(),"rows":len(rows),"coverage":{f:{"words":sum(n<=a.F.otype.maxSlot for n in v),"lex":sum(n>a.F.otype.maxSlot for n in v)} for f,v in features.items()},"match_status":dict(__import__("collections").Counter(features["step_match"].values())),"unmatched_lemmas":sorted(missing)}
+    (output/"manifest.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
+    print(json.dumps({k:v for k,v in report.items() if k!="unmatched_lemmas"}))
+if __name__=="__main__":
+    p=argparse.ArgumentParser(description=__doc__)
+    for name in ("base","mappings","source","output"):p.add_argument("--"+name,type=Path,required=True)
+    a=p.parse_args()
+    build(a.base,a.mappings,a.source,a.output)
