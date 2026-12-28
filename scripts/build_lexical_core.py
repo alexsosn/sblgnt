@@ -66,6 +66,61 @@ ALIASES = {
     "degree": ("morph_degree", None),
 }
 
+def build_lex_graph(base, overlay, output):
+    """Extend the graph without renumbering any existing node."""
+    from collections import defaultdict
+    a=Fabric(locations=[str(base),str(overlay)],silent="deep").loadAll()
+    assert a
+    nf={f:dict(a.Fs(f).items()) for f in a.Fall()}
+    ef={}
+    md={}
+    for f in a.Fall():
+        md[f]=dict(a.TF.features[f].metaData)
+    for f in a.Eall():
+        if f=="oslots":
+            ef[f]={n:set(a.E.oslots.s(n)) for n in range(a.F.otype.maxSlot+1,a.F.otype.maxNode+1)}
+        else:
+            ef[f]=dict(a.Es(f).items())
+        md[f]=dict(a.TF.features[f].metaData)
+    md["otext"]=dict(a.TF.features["otext"].metaData)
+    groups=defaultdict(set)
+    for n in a.F.otype.s("word"):
+        groups[a.F.lemma.v(n),a.F.morph_pos.v(n)].add(n)
+    oldmax=a.F.otype.maxNode
+    links={}
+    for i,((lemma,pos),words) in enumerate(sorted(groups.items()),oldmax+1):
+        nf["otype"][i]="lex"
+        ef["oslots"][i]=words
+        for f,v in {"lemma":lemma,"lex_utf8":lemma,"morph_pos":pos,
+                    "lemma_translit":transliterate(lemma),"lemma_search_key":alphabet_key(lemma),
+                    "lemma_freq":a.F.lemma_freq.v(min(words)),"dict_abc_order":a.F.dict_abc_order.v(min(words)),
+                    "languageISO":"grc"}.items():
+            nf[f][i]=v
+        nf.setdefault("lex_freq",{})[i]=len(words)
+        for n in words:
+            links[n]={i}
+    ef["lexeme"]=links
+    md["lexeme"]={"valueType":"int","edgeValues":False,"description":"Word to exact source lemma and POS group"}
+    md["lex_freq"]={"valueType":"int","description":"Frequency of exact lemma and source POS combination"}
+    md[""]={"source":"MorphGNT SBLGNT v6.12","license":"CC BY-SA 3.0"}
+    output.mkdir(parents=True,exist_ok=False)
+    assert Fabric(locations=str(output),silent="deep").save(nodeFeatures=nf,edgeFeatures=ef,metaData=md)
+    strip_volatile_tf_timestamps(output)
+    b=Fabric(locations=str(output),silent="deep").loadAll()
+    assert b and b.F.otype.maxSlot==a.F.otype.maxSlot
+    for f in a.Fall():
+        assert {n:v for n,v in b.Fs(f).items() if n<=oldmax}==dict(a.Fs(f).items()),f
+    for n in range(a.F.otype.maxSlot+1,oldmax+1):
+        assert tuple(a.E.oslots.s(n))==tuple(b.E.oslots.s(n)),n
+    assert len(b.F.otype.s("lex"))==len(groups)
+    assert sum(b.F.lex_freq.v(n) for n in b.F.otype.s("lex"))==a.F.otype.maxSlot
+    for n in a.F.otype.s("word"):
+        lex,=b.E.lexeme.f(n)
+        assert b.F.lemma.v(lex)==a.F.lemma.v(n)
+        assert b.F.morph_pos.v(lex)==a.F.morph_pos.v(n)
+        assert n in b.E.oslots.s(lex)
+    print("Lex graph:",len(groups),"lemma/POS nodes; all existing node IDs preserved")
+
 def build(base,output):
     api=Fabric(locations=str(base),silent="deep").load("lemma word "+" ".join(sorted({source for source,_ in ALIASES.values()})))
     assert api and api.F.otype.maxSlot==137554
@@ -115,5 +170,8 @@ if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--base",type=Path,default=Path("tf/morphgnt-v6.12"))
     p.add_argument("--output",type=Path,default=Path("local/lexical-core"))
+    p.add_argument("--lex-graph",type=Path,help="Optional complete graph with appended lex nodes")
     a=p.parse_args()
     build(a.base,a.output)
+    if a.lex_graph is not None:
+        build_lex_graph(a.base,a.output,a.lex_graph)
