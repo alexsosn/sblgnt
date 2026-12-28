@@ -11,6 +11,41 @@ from scripts.build_base_tf import strip_volatile_tf_timestamps
 def alphabet_key(s):
     return "".join(c for c in ud.normalize("NFD",s.casefold()) if not ud.combining(c))
 
+# Accent-insensitive scholarly search transliteration, not phonetic Greek.
+# Preserve vowel length distinctions eta/omega and rough breathing.
+ROMAN = dict(zip("αβγδεζηθικλμνξοπρστυφχψω",(
+    "a","b","g","d","e","z","ē","th","i","k","l","m","n","x","o","p","r","s","t","y","ph","ch","ps","ō")))
+def transliterate(s):
+    clusters=[]
+    for c in ud.normalize("NFD",s.casefold()):
+        if ud.combining(c) and clusters:
+            clusters[-1]+=c
+        else:
+            clusters.append(c)
+    result=[]
+    for i,cluster in enumerate(clusters):
+        c=cluster[0]
+        if c.isalpha() and c not in ROMAN:
+            raise ValueError(f"Unmapped letter {c!r} in {s!r}")
+        v=ROMAN.get(c,c)
+        if c=="γ" and i+1<len(clusters) and clusters[i+1][0] in "γκξχ":
+            v="n"
+        if c=="υ" and i and clusters[i-1][0] in "αεοη" and "\u0308" not in cluster:
+            v="u"
+        if "\u0314" in cluster:
+            if c=="ρ": v+="h"
+            elif i==1 and clusters[0][0] in "αεοη" and c in "ιυ" and "\u0308" not in cluster:
+                result.insert(0,"h")
+            else: v="h"+v
+        if "\u0345" in cluster: v+="i"
+        result.append(v)
+    return "".join(result)
+
+assert transliterate("ἄνθρωπος")=="anthrōpos"
+assert transliterate("εὑρίσκω")=="heuriskō"
+assert transliterate("ἄγγελος")=="angelos"
+assert transliterate("ῥῆμα")=="rhēma"
+
 # BHSA-inspired aliases, not an assertion of cross-language grammatical identity.
 # Greek tense categories retain their distinctions; no Hebrew stem equivalents.
 ALIASES = {
@@ -45,6 +80,8 @@ def build(base,output):
               "lemma_search_key":{n:alphabet_key(l) for n,l in lemmas.items()}}
     features.update({"lex_utf8":lemmas,"g_word_utf8":{n:api.F.word.v(n) for n in slots},
                      "languageISO":{n:"grc" for n in slots}})
+    features["lemma_translit"]={n:transliterate(l) for n,l in lemmas.items()}
+    features["translit"]={n:transliterate(api.F.word.v(n)) for n in slots}
     for name,(source,mapping) in ALIASES.items():
         values={}
         for n in slots:
@@ -61,6 +98,8 @@ def build(base,output):
     for name in features:
         if name not in metadata:
             metadata[name]={"valueType":"str","description":"BHSA-inspired source-local alias; original MorphGNT annotation retained; Greek-specific categories are extensions"}
+    for name in ("lemma_translit","translit"):
+        metadata[name]={"valueType":"str","description":"Accent-insensitive scholarly search romanization v1; eta/omega, rough breathing and iota subscript retained; not phonetic or reversible"}
     output.mkdir(parents=True,exist_ok=False)
     assert Fabric(locations=str(output),silent="deep").save(nodeFeatures=features,metaData=metadata)
     strip_volatile_tf_timestamps(output)
